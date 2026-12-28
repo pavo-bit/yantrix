@@ -1,0 +1,182 @@
+import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
+
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log("Seeding database...");
+
+  const catWebGL = await prisma.category.upsert({
+    where: { name: "WebGL" },
+    update: {},
+    create: { name: "WebGL" },
+  });
+
+  const catEcommerce = await prisma.category.upsert({
+    where: { name: "E-Commerce" },
+    update: {},
+    create: { name: "E-Commerce" },
+  });
+
+  const techThree = await prisma.technology.upsert({
+    where: { name: "Three.js" },
+    update: {},
+    create: { name: "Three.js" },
+  });
+
+  const techNext = await prisma.technology.upsert({
+    where: { name: "Next.js" },
+    update: {},
+    create: { name: "Next.js" },
+  });
+
+  await prisma.project.upsert({
+    where: { slug: "quantum-odyssey" },
+    update: {},
+    create: {
+      title: "Quantum Odyssey",
+      slug: "quantum-odyssey",
+      description: "An interactive journey through quantum mechanics using WebGL.",
+      year: 2026,
+      client: "CERN",
+      published: true,
+      featured: true,
+      order: 1,
+      categories: { connect: [{ id: catWebGL.id }] },
+      technologies: { connect: [{ id: techThree.id }, { id: techNext.id }] },
+      media: {
+        create: [
+          { url: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?q=80&w=1000&auto=format&fit=crop", type: "IMAGE", order: 1 }
+        ]
+      }
+    },
+  });
+
+  await prisma.project.upsert({
+    where: { slug: "aether-apparel" },
+    update: {},
+    create: {
+      title: "Aether Apparel",
+      slug: "aether-apparel",
+      description: "A luxury e-commerce experience with 3D product configurators.",
+      year: 2025,
+      client: "Aether",
+      published: true,
+      featured: true,
+      order: 2,
+      categories: { connect: [{ id: catEcommerce.id }, { id: catWebGL.id }] },
+      technologies: { connect: [{ id: techThree.id }, { id: techNext.id }] },
+      media: {
+        create: [
+          { url: "https://images.unsplash.com/photo-1558769132-cb1fac08b49b?q=80&w=1000&auto=format&fit=crop", type: "IMAGE", order: 1 }
+        ]
+      }
+    },
+  });
+
+  // --- CAPABILITIES (NODE GRAPH) ---
+  console.log("Seeding capabilities...");
+  
+  const reactNode = await prisma.capabilityNode.upsert({
+    where: { label: "React" },
+    update: {},
+    create: { label: "React", domain: "Frontend", size: 3, color: "#61dafb" }
+  });
+
+  const nextNode = await prisma.capabilityNode.upsert({
+    where: { label: "Next.js" },
+    update: {},
+    create: { label: "Next.js", domain: "Frontend", size: 4, color: "#ffffff" }
+  });
+
+  const threeNode = await prisma.capabilityNode.upsert({
+    where: { label: "Three.js" },
+    update: {},
+    create: { label: "Three.js", domain: "WebGL", size: 3, color: "#000000" }
+  });
+
+  const r3fNode = await prisma.capabilityNode.upsert({
+    where: { label: "R3F" },
+    update: {},
+    create: { label: "R3F", domain: "WebGL", size: 4, color: "#ff4081" }
+  });
+
+  const nodejsNode = await prisma.capabilityNode.upsert({
+    where: { label: "Node.js" },
+    update: {},
+    create: { label: "Node.js", domain: "Backend", size: 3, color: "#339933" }
+  });
+
+  const prismaNode = await prisma.capabilityNode.upsert({
+    where: { label: "Prisma" },
+    update: {},
+    create: { label: "Prisma", domain: "Backend", size: 3, color: "#2d3748" }
+  });
+
+  // Seed Edges (React -> Next.js)
+  await prisma.capabilityEdge.upsert({
+    where: { sourceId_targetId: { sourceId: reactNode.id, targetId: nextNode.id } },
+    update: {},
+    create: { sourceId: reactNode.id, targetId: nextNode.id, weight: 2 }
+  });
+
+  // (Three.js -> R3F)
+  await prisma.capabilityEdge.upsert({
+    where: { sourceId_targetId: { sourceId: threeNode.id, targetId: r3fNode.id } },
+    update: {},
+    create: { sourceId: threeNode.id, targetId: r3fNode.id, weight: 2 }
+  });
+
+  // (React -> R3F)
+  await prisma.capabilityEdge.upsert({
+    where: { sourceId_targetId: { sourceId: reactNode.id, targetId: r3fNode.id } },
+    update: {},
+    create: { sourceId: reactNode.id, targetId: r3fNode.id, weight: 3 }
+  });
+
+  // (Node.js -> Prisma)
+  await prisma.capabilityEdge.upsert({
+    where: { sourceId_targetId: { sourceId: nodejsNode.id, targetId: prismaNode.id } },
+    update: {},
+    create: { sourceId: nodejsNode.id, targetId: prismaNode.id, weight: 2 }
+  });
+
+  // (Next.js -> Node.js)
+  await prisma.capabilityEdge.upsert({
+    where: { sourceId_targetId: { sourceId: nextNode.id, targetId: nodejsNode.id } },
+    update: {},
+    create: { sourceId: nextNode.id, targetId: nodejsNode.id, weight: 1 }
+  });
+
+  // --- AUTHENTICATION ---
+  const adminEmail = (process.env.ADMIN_EMAIL || "admin@yantrix.in").trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+
+  if (!adminPassword) {
+    console.log("Skipping admin seed: ADMIN_PASSWORD environment variable is not set.");
+  } else {
+    console.log("Seeding admin...");
+    const passwordHash = await bcrypt.hash(adminPassword, 10);
+
+    await prisma.admin.upsert({
+      where: { email: adminEmail },
+      update: {},
+      create: {
+        email: adminEmail,
+        passwordHash,
+        role: "MASTER",
+      },
+    });
+  }
+
+  console.log("Seeding complete.");
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

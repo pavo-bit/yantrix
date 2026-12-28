@@ -1,0 +1,20 @@
+{
+  "name": "studio-platform",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w database\" \"npm run dev -w backend\" \"npm run dev -w web\" \"npm run dev -w admin\"",
+    "build": "npm run build -w web && npm run build -w admin",
+    "db:push": "npm run db:push -w @studio/database"
+  },
+  "workspaces": [
+    "web",
+    "admin",
+    "backend",
+    "database",
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "concurrently": "^10.0.4"
+  }
+}

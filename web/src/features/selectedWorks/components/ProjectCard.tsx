@@ -19,40 +19,53 @@ export type Project = {
 };
 
 export function ProjectCard({ project }: { project: Project }) {
-  const imageUrl = project.media[0]?.url || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000&auto=format&fit=crop";
+  const imageUrl =
+    project.media?.[0]?.url ||
+    "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000&auto=format&fit=crop";
 
   return (
-    <div className="project-card group relative h-[60vh] w-[80vw] md:w-[50vw] lg:w-[40vw] flex-shrink-0 mx-4 rounded-sm cursor-pointer p-[1px] overflow-hidden">
-      
-      {/* Animated Glowing Gradient Border */}
-      <div className="absolute inset-[-50%] bg-gradient-to-br from-transparent via-[var(--color-muted-silver)] to-transparent opacity-0 group-hover:opacity-100 transition-all duration-1000 group-hover:rotate-180 ease-out z-0" />
-      
-      {/* Inner Card Frame */}
-      <div className="relative w-full h-full bg-[var(--color-deep-void)] overflow-hidden rounded-sm z-10">
-        
-        <div className="absolute inset-0 bg-black/10 z-20 group-hover:bg-transparent transition-colors duration-500" />
-        
+    <article className="group bg-[#0F1014] border border-[#C5CBD3]/20 hover:border-[#C5CBD3]/50 transition-colors flex flex-col overflow-hidden">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#07070A] border-b border-[#C5CBD3]/15">
         <Image
           src={imageUrl}
           alt={project.title}
           fill
-          className="object-cover transition-transform duration-1000 group-hover:scale-105"
+          sizes="(max-width: 768px) 100vw, 50vw"
+          className="object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300"
         />
-        
-        <div className="absolute inset-0 z-30 flex flex-col justify-end p-8 text-white/70 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-t from-black/50 to-transparent">
-          <h3 className="font-editorial text-4xl md:text-5xl">{project.title}</h3>
-          <p className="font-mono text-sm text-[var(--color-muted-silver)] mt-2">
-            {project.categories.map((c) => c.name).join(" / ")}
+      </div>
+
+      <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between gap-6">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-4 text-xs uppercase tracking-[0.18em] text-[#C5CBD3]">
+            <span>
+              {project.categories?.map((c) => c.name).join(" · ") || "Platform"}
+            </span>
+            <span className="text-[#A9AFB9]">{project.year}</span>
+          </div>
+
+          <h3 className="font-[family-name:var(--font-heading)] text-3xl font-normal text-[#EEF0F4]">
+            {project.title}
+          </h3>
+
+          <p className="text-sm sm:text-base text-[#A9AFB9] leading-relaxed">
+            {project.description}
           </p>
-          <div className="mt-4 flex gap-2">
+        </div>
+
+        {project.technologies?.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-[#C5CBD3]/10">
             {project.technologies.map((t) => (
-              <span key={t.name} className="text-xs font-mono uppercase tracking-widest border border-[var(--color-muted-silver)]/50 px-2 py-1 rounded-sm">
+              <span
+                key={t.name}
+                className="text-xs uppercase tracking-[0.14em] text-[#C5CBD3] border border-[#C5CBD3]/25 px-2.5 py-1"
+              >
                 {t.name}
               </span>
             ))}
           </div>
-        </div>
+        )}
       </div>
-    </div>
+    </article>
   );
 }

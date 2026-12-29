@@ -1,34 +1,34 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { usePerformanceStore } from "@/store/usePerformanceStore";
 
 export function PerformanceManager() {
   const setQualityTier = usePerformanceStore((state) => state.setQualityTier);
   const frameCountRef = useRef(0);
-  const lastTimeRef = useRef(performance.now());
+  const lastTimeRef = useRef(0);
   const fpsHistoryRef = useRef<number[]>([]);
 
   useEffect(() => {
-    let animationFrameId: number;
+    lastTimeRef.current = performance.now();
+    let animationFrameId = 0;
 
     const checkPerformance = (time: number) => {
-      frameCountRef.current++;
-      
-      // Calculate FPS every second
+      frameCountRef.current += 1;
+
       if (time - lastTimeRef.current >= 1000) {
-        const fps = Math.round((frameCountRef.current * 1000) / (time - lastTimeRef.current));
+        const fps = Math.round(
+          (frameCountRef.current * 1000) / (time - lastTimeRef.current)
+        );
         fpsHistoryRef.current.push(fps);
-        
-        // Keep last 5 seconds of history
+
         if (fpsHistoryRef.current.length > 5) {
           fpsHistoryRef.current.shift();
         }
 
-        // Evaluate average FPS over the last 5 seconds
         if (fpsHistoryRef.current.length === 5) {
           const avgFps = fpsHistoryRef.current.reduce((a, b) => a + b, 0) / 5;
-          
+
           if (avgFps < 30) {
             setQualityTier("low");
           } else if (avgFps < 50) {
@@ -46,9 +46,8 @@ export function PerformanceManager() {
     };
 
     animationFrameId = requestAnimationFrame(checkPerformance);
-
     return () => cancelAnimationFrame(animationFrameId);
   }, [setQualityTier]);
 
-  return null; // Silent global manager
+  return null;
 }

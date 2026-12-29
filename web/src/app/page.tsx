@@ -1,11 +1,15 @@
 import Link from "next/link";
-import { ArrowRight, Check, Code2, Globe, Layers, MessageSquare } from "lucide-react";
+import { ArrowRight, Check, Code2, Globe, Layers } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { services, type ServiceSlug } from "@/content/services";
 import { processSteps, trustPillars } from "@/content/process";
 import { siteConfig } from "@/content/site";
+import { HeroScene } from "@/three/experience/HeroScene";
+import { SelectedWorks } from "@/features/selectedWorks/components/SelectedWorks";
+import { Capabilities } from "@/features/capabilities/components/Capabilities";
+import { DiscoveryPortal } from "@/features/discovery/components/DiscoveryPortal";
 
 const serviceIcons: Record<ServiceSlug, typeof Layers> = {
   erp: Layers,
@@ -14,24 +18,14 @@ const serviceIcons: Record<ServiceSlug, typeof Layers> = {
 };
 
 export default function HomePage() {
-  const whatsappUrl = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
-    "Hi Yantrix, I would like to discuss a project."
-  )}`;
-
   return (
     <div>
-      {/* 1. Hero — matches build plan preview */}
+      {/* 1. Hero — preserves Yantrix design + integrates WebGL HeroScene */}
       <section className="relative border-b border-[#C5CBD3]/15 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 80% 55% at 50% 0%, rgba(197, 203, 211, 0.09) 0%, rgba(7, 7, 10, 0) 70%)",
-          }}
-        />
-        <div className="relative max-w-6xl mx-auto px-6 sm:px-8 py-24 sm:py-32 lg:py-36">
-          <div className="max-w-3xl space-y-8">
+        <HeroScene />
+
+        <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8 py-24 sm:py-32 lg:py-36">
+          <div className="max-w-2xl space-y-8">
             <p className="text-xs font-medium uppercase tracking-[0.25em] text-[#A9AFB9]">
               ERP · WEBSITES · CUSTOM SOFTWARE
             </p>
@@ -137,7 +131,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. Process */}
+      {/* 3. Selected Works (live CMS portfolio) */}
+      <SelectedWorks />
+
+      {/* 4. Interactive Capabilities Topology */}
+      <Capabilities />
+
+      {/* 5. Process */}
       <section
         id="process"
         className="max-w-6xl mx-auto px-6 sm:px-8 py-20 lg:py-32 border-b border-[#C5CBD3]/15"
@@ -186,38 +186,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Consultation CTA */}
-      <section className="max-w-6xl mx-auto px-6 sm:px-8 py-20 lg:py-28">
-        <div className="bg-[#0F1014] border border-[#C5CBD3]/20 p-8 sm:p-12 lg:p-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-          <div className="max-w-2xl space-y-4">
-            <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#C5CBD3]">
-              Start a conversation
-            </p>
-            <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-5xl font-normal text-[#EEF0F4] leading-[1.1]">
-              Tell us what your team is trying to solve.
-            </h2>
-            <p className="text-base text-[#A9AFB9] leading-relaxed">
-              Share a short brief in under two minutes or message us on WhatsApp.
-              We reply {siteConfig.replyTime.toLowerCase()} with clear next steps.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 shrink-0">
-            <Button href="/contact" variant="primary">
-              Book a consultation
-            </Button>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 border border-[#C5CBD3]/35 text-xs font-semibold uppercase tracking-[0.14em] text-[#EEF0F4] hover:border-[#C5CBD3] hover:bg-[#07070A] transition-colors"
-            >
-              <MessageSquare className="w-4 h-4" aria-hidden="true" />
-              <span>WhatsApp</span>
-            </a>
-          </div>
-        </div>
-      </section>
+      {/* 6. Discovery Portal / Enquiry */}
+      <DiscoveryPortal />
     </div>
   );
 }

@@ -1,47 +1,47 @@
 "use client";
 
-import { useRef, useEffect } from "react";
-import { Project, ProjectCard } from "./ProjectCard";
-import { initHorizontalScroll } from "../animations/horizontalScroll";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ProjectCard, type Project } from "./ProjectCard";
 
-export function SelectedWorksClient({ projects }: { projects: Project[] }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const wrapperRef = useRef<HTMLDivElement>(null);
+interface SelectedWorksClientProps {
+  projects: Project[];
+  error?: string | null;
+}
 
-  useEffect(() => {
-    const cleanup = initHorizontalScroll(containerRef, wrapperRef);
-    return () => cleanup?.();
-  }, []);
-
+export function SelectedWorksClient({
+  projects,
+  error = null,
+}: SelectedWorksClientProps) {
   return (
-    <section ref={containerRef} className="selected-works-section relative w-full h-screen bg-transparent text-[var(--color-deep-void)] overflow-hidden">
-      
-      {/* Title */}
-      <div className="selected-works-title absolute top-[5%] left-12 z-20 text-gray-200/70">
-        <h2 className="font-editorial text-5xl md:text-7xl font-light">
-          SELECTED <span className="italic">WORKS</span>
-        </h2>
-      </div>
+    <section
+      id="work"
+      className="max-w-6xl mx-auto px-6 sm:px-8 py-20 lg:py-32 border-b border-[#C5CBD3]/15"
+    >
+      <div className="space-y-12">
+        <SectionHeading
+          eyebrow="Selected Works"
+          title="Recent platforms and systems."
+          description="Live portfolio entries managed through our CMS."
+        />
 
-      {/* Subtitle & Divider */}
-      <div className="selected-works-subtitle absolute top-[15%] left-12 z-20">
-        <div className="font-mono text-sm uppercase tracking-widest text-[var(--color-muted-silver)]/80">
-          CMS Driven Gallery
-        </div>
-      </div>
-      <div className="editorial-divider absolute top-[18%] left-12 z-20 h-px bg-[var(--color-muted-silver)]/30 w-full" />
-
-      {/* Horizontal Scroll Wrapper */}
-      <div className="h-full flex items-center">
-        <div ref={wrapperRef} className="flex pl-[20vw] pr-[20vw]">
-          {projects.length > 0 ? (
-            projects.map((project) => (
+        {error ? (
+          <div
+            role="alert"
+            className="border border-[#C5CBD3]/20 bg-[#0F1014] p-8 text-sm text-[#EEF0F4]"
+          >
+            {error}
+          </div>
+        ) : projects.length === 0 ? (
+          <div className="border border-[#C5CBD3]/15 bg-[#0F1014] p-8 text-sm text-[#A9AFB9]">
+            No published case studies yet.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {projects.map((project) => (
               <ProjectCard key={project.id} project={project} />
-            ))
-          ) : (
-            <div className="font-mono p-12 opacity-50">No projects found. Did you seed the database?</div>
-          )}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUIStore } from "@/store/useUIStore";
+import { apiFetch } from "@/lib/api";
 
 export function Topbar() {
   const router = useRouter();
@@ -20,9 +21,8 @@ export function Topbar() {
 
   const handleSignOut = async () => {
     try {
-      await fetch("http://localhost:4000/api/v1/auth/logout", {
+      await apiFetch("/api/v1/auth/logout", {
         method: "POST",
-        credentials: "include",
       });
     } finally {
       router.push("/login");

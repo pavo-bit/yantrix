@@ -13,10 +13,15 @@ build/
 .env.*
 !.env.example
 
-# Local SQLite databases
+# Local SQLite databases & backups
 *.db
 *.db-journal
 database/prisma/dev.db
+database/backups/
+
+# Test artifacts
+test-results/
+playwright-report/
 
 # Logs & OS files
 *.log

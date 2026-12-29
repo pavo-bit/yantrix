@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import gsap from "gsap";
 
 export function ScopeBuilderClient() {
   const [step, setStep] = useState(1);
@@ -23,7 +22,7 @@ export function ScopeBuilderClient() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:4000/api/v1/inquiries", {
+      const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData)

@@ -1,108 +1,157 @@
 "use client";
 
-import { useMemo, useRef, useState, useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Html, Line } from "@react-three/drei";
+import { Html, Instance, Instances, OrbitControls, Segment, Segments } from "@react-three/drei";
 import * as THREE from "three";
-import { WebGLTracker } from "@/components/debug/WebGLTracker";
-// We'll calculate a simple layout here without physics for now to ensure stability,
-// or we can use the data fetched from API to position them in a circle/sphere.
+import {
+  computeSphericalPositions,
+  getConnectedNodeIds,
+  validateGraph,
+  type GraphEdge,
+  type GraphNode,
+} from "../utils/layout";
+import {
+  useDocumentVisible,
+  usePrefersReducedMotion,
+  useWebGLSupported,
+} from "@/three/utils/webgl";
 
-export type Node = {
-  id: string;
-  label: string;
-  domain: string;
-  color: string;
-  size: number;
-};
+export type Node = GraphNode;
+export type Edge = GraphEdge;
 
-export type Edge = {
-  id: string;
-  sourceId: string;
-  targetId: string;
-  weight: number;
-};
-
-type NodeGraphProps = {
+interface NodeGraphProps {
   nodes: Node[];
   edges: Edge[];
-};
+  error?: string | null;
+  loading?: boolean;
+}
 
-// Helper to pre-calculate positions in a spherical layout
-const getSphericalPositions = (nodes: Node[]) => {
-  const positions: Record<string, THREE.Vector3> = {};
-  const phi = Math.PI * (3 - Math.sqrt(5)); // golden angle
-  
-  nodes.forEach((node, i) => {
-    const y = 1 - (i / (nodes.length - 1)) * 2; // y goes from 1 to -1
-    const radius = Math.sqrt(1 - y * y); // radius at y
-    const theta = phi * i; // golden angle increment
+interface GraphSceneProps {
+  nodes: Node[];
+  edges: Edge[];
+  activeId: string | null;
+  connectedIds: Set<string>;
+  reducedMotion: boolean;
+  onSelect: (id: string) => void;
+  onHover: (id: string | null) => void;
+}
 
-    const x = Math.cos(theta) * radius;
-    const z = Math.sin(theta) * radius;
-    
-    // Spread them out by multiplying by a scalar (e.g. 5)
-    positions[node.id] = new THREE.Vector3(x * 5, y * 5, z * 5);
-  });
-  return positions;
-};
-
-import { Instances, Instance, Segments, Segment } from "@react-three/drei";
-
-function GraphScene({ nodes, edges }: NodeGraphProps) {
+function GraphScene({
+  nodes,
+  edges,
+  activeId,
+  connectedIds,
+  reducedMotion,
+  onSelect,
+  onHover,
+}: GraphSceneProps) {
   const groupRef = useRef<THREE.Group>(null);
-  const positions = useMemo(() => getSphericalPositions(nodes), [nodes]);
+  const positions = useMemo(() => computeSphericalPositions(nodes), [nodes]);
 
-  // Slowly rotate the entire graph
-  useFrame((state) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += 0.002;
-      groupRef.current.rotation.x += 0.001;
+  useFrame((_state, delta) => {
+    if (groupRef.current && !reducedMotion && !activeId) {
+      groupRef.current.rotation.y += delta * 0.12;
+      groupRef.current.rotation.x += delta * 0.04;
     }
   });
 
-  if (!nodes || nodes.length === 0) return null;
+  if (nodes.length === 0) return null;
+
+  const normalEdges = activeId
+    ? edges.filter(
+        (e) => e.sourceId !== activeId && e.targetId !== activeId
+      )
+    : edges;
+
+  const highlightedEdges = activeId
+    ? edges.filter(
+        (e) => e.sourceId === activeId || e.targetId === activeId
+      )
+    : [];
 
   return (
     <group ref={groupRef}>
-      {/* Optimized Edges: 1 Draw Call */}
-      <Segments lineWidth={0.5} color={0xffffff} transparent={true} opacity={0.15}>
-        {edges.map((edge) => {
-          const sourcePos = positions[edge.sourceId];
-          const targetPos = positions[edge.targetId];
-          if (!sourcePos || !targetPos) return null;
-          return <Segment key={edge.id} start={sourcePos} end={targetPos} />;
-        })}
-      </Segments>
+      {normalEdges.length > 0 && (
+        <Segments
+          lineWidth={0.75}
+          color={0xc5cbd3}
+          transparent
+          opacity={activeId ? 0.08 : 0.25}
+        >
+          {normalEdges.map((edge) => {
+            const s = positions[edge.sourceId];
+            const t = positions[edge.targetId];
+            if (!s || !t) return null;
+            return (
+              <Segment
+                key={edge.id}
+                start={[s.x, s.y, s.z]}
+                end={[t.x, t.y, t.z]}
+              />
+            );
+          })}
+        </Segments>
+      )}
 
-      {/* Optimized Nodes: 1 Draw Call */}
-      <Instances limit={nodes.length}>
-        <sphereGeometry args={[1, 32, 32]} />
-        <meshStandardMaterial roughness={0.2} metalness={0.8} />
+      {highlightedEdges.length > 0 && (
+        <Segments lineWidth={1.6} color={0xf4f6f9} transparent opacity={0.85}>
+          {highlightedEdges.map((edge) => {
+            const s = positions[edge.sourceId];
+            const t = positions[edge.targetId];
+            if (!s || !t) return null;
+            return (
+              <Segment
+                key={`hi-${edge.id}`}
+                start={[s.x, s.y, s.z]}
+                end={[t.x, t.y, t.z]}
+              />
+            );
+          })}
+        </Segments>
+      )}
+
+      <Instances limit={Math.max(1, nodes.length)}>
+        <sphereGeometry args={[1, 24, 24]} />
+        <meshStandardMaterial roughness={0.25} metalness={0.75} />
         {nodes.map((node) => {
           const pos = positions[node.id];
           if (!pos) return null;
+          const isConnected = !activeId || connectedIds.has(node.id);
           return (
-            <Instance 
-              key={node.id} 
-              position={pos} 
-              scale={node.size * 0.2} 
-              color={new THREE.Color(node.color || "#ffffff")} 
+            <Instance
+              key={node.id}
+              position={[pos.x, pos.y, pos.z]}
+              scale={node.size * (activeId === node.id ? 0.24 : 0.18)}
+              color={new THREE.Color(isConnected ? node.color : "#3b3f47")}
             />
           );
         })}
       </Instances>
 
-      {/* HTML Overlays (Still requires multiple DOM nodes, but decoupled from WebGL geometries) */}
       {nodes.map((node) => {
         const pos = positions[node.id];
         if (!pos) return null;
+        const isSelected = activeId === node.id;
+        const isConnected = !activeId || connectedIds.has(node.id);
         return (
-          <group key={`html-${node.id}`} position={pos}>
+          <group key={`html-${node.id}`} position={[pos.x, pos.y, pos.z]}>
             <Html center distanceFactor={15}>
-              <div className="px-3 py-1 bg-black/60 backdrop-blur-md rounded-full border border-white/10 text-white font-mono text-xs whitespace-nowrap select-none transition-transform hover:scale-110 cursor-pointer">
+              <button
+                type="button"
+                onClick={() => onSelect(node.id)}
+                onMouseEnter={() => onHover(node.id)}
+                onMouseLeave={() => onHover(null)}
+                className={`px-3 py-1.5 min-h-[32px] border text-xs whitespace-nowrap select-none transition-all cursor-pointer ${
+                  isSelected
+                    ? "bg-[#F4F6F9] text-[#0B0C10] border-[#F4F6F9] font-semibold scale-105"
+                    : isConnected
+                      ? "bg-[#0F1014]/90 text-[#EEF0F4] border-[#C5CBD3]/35 hover:border-[#C5CBD3]"
+                      : "bg-[#07070A]/75 text-[#A9AFB9]/45 border-[#C5CBD3]/10"
+                }`}
+              >
                 {node.label}
-              </div>
+              </button>
             </Html>
           </group>
         );
@@ -111,41 +160,206 @@ function GraphScene({ nodes, edges }: NodeGraphProps) {
   );
 }
 
-export function NodeGraphClient({ nodes, edges }: NodeGraphProps) {
+export function NodeGraphClient({
+  nodes,
+  edges,
+  error = null,
+  loading = false,
+}: NodeGraphProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const cleanupRef = useRef<(() => void) | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  const webglSupported = useWebGLSupported();
+  const docVisible = useDocumentVisible();
+  const reducedMotion = usePrefersReducedMotion();
+
+  const graph = useMemo(() => validateGraph(nodes, edges), [nodes, edges]);
+  const activeId = hoveredId ?? selectedId;
+  const connectedIds = useMemo(
+    () => getConnectedNodeIds(activeId, graph.edges),
+    [activeId, graph.edges]
+  );
 
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
+      ([entry]) => setIsVisible(entry.isIntersecting),
       { rootMargin: "100px" }
     );
-    if (containerRef.current) observer.observe(containerRef.current);
-    return () => observer.disconnect();
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      cleanupRef.current?.();
+    };
   }, []);
 
+  const selectedNode = graph.nodes.find((n) => n.id === selectedId) || null;
+  const connectedNodes = useMemo(() => {
+    if (!selectedNode) return [];
+    const ids = getConnectedNodeIds(selectedNode.id, graph.edges);
+    ids.delete(selectedNode.id);
+    return graph.nodes.filter((n) => ids.has(n.id));
+  }, [selectedNode, graph.edges, graph.nodes]);
+
+  const handleToggleSelect = (id: string) => {
+    setSelectedId((prev) => (prev === id ? null : id));
+  };
+
+  if (loading) {
+    return (
+      <div
+        data-testid="node-graph-loading"
+        className="w-full h-full min-h-[420px] flex items-center justify-center border border-[#C5CBD3]/15 bg-[#0F1014] text-sm text-[#A9AFB9]"
+      >
+        Loading capability topology...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div
+        role="alert"
+        data-testid="node-graph-error"
+        className="w-full h-full min-h-[420px] flex items-center justify-center border border-[#C5CBD3]/20 bg-[#0F1014] p-8 text-center text-sm text-[#EEF0F4]"
+      >
+        {error}
+      </div>
+    );
+  }
+
+  if (graph.nodes.length === 0) {
+    return (
+      <div
+        data-testid="node-graph-empty"
+        className="w-full h-full min-h-[420px] flex items-center justify-center border border-[#C5CBD3]/15 bg-[#0F1014] p-8 text-center text-sm text-[#A9AFB9]"
+      >
+        No capabilities published yet. Add capability nodes in the Admin CMS to
+        populate this graph.
+      </div>
+    );
+  }
+
+  const canRenderWebGL = webglSupported && !contextLost;
+
   return (
-    <div ref={containerRef} className="w-full h-full relative cursor-crosshair">
-      <Canvas frameloop={isVisible ? "always" : "demand"} camera={{ position: [0, 0, 15], fov: 45 }}>
-        <WebGLTracker sceneName="NodeGraph" showPerf={false} />
-        <ambientLight intensity={0.5} />
-        <pointLight position={[10, 10, 10]} intensity={1} />
-        
-        <GraphScene nodes={nodes} edges={edges} />
-        
-        <OrbitControls 
-          enableZoom={false} 
-          enablePan={false}
-          autoRotate={false}
-        />
-      </Canvas>
-      
-      {/* HUD overlay */}
-      <div className="absolute bottom-12 right-12 z-10 font-mono text-[10px] text-[var(--color-electric-platinum)] opacity-50 text-right uppercase tracking-widest">
-        Interactive Domain Topology <br/>
-        Drag to rotate
+    <div
+      ref={containerRef}
+      data-testid="node-graph"
+      className="w-full flex flex-col gap-4"
+    >
+      <div className="relative w-full h-[460px] sm:h-[520px] border border-[#C5CBD3]/20 bg-[#0F1014] overflow-hidden touch-pan-y">
+        {canRenderWebGL ? (
+          <Canvas
+            frameloop={isVisible && docVisible ? "always" : "demand"}
+            camera={{ position: [0, 0, 14], fov: 45 }}
+            gl={{ antialias: true, alpha: true }}
+            onCreated={({ gl }) => {
+              const canvas = gl.domElement;
+              const onLost = (e: Event) => {
+                e.preventDefault();
+                setContextLost(true);
+              };
+              const onRestored = () => setContextLost(false);
+              canvas.addEventListener("webglcontextlost", onLost);
+              canvas.addEventListener("webglcontextrestored", onRestored);
+              cleanupRef.current = () => {
+                canvas.removeEventListener("webglcontextlost", onLost);
+                canvas.removeEventListener("webglcontextrestored", onRestored);
+              };
+            }}
+          >
+            <ambientLight intensity={0.65} />
+            <pointLight position={[10, 10, 10]} intensity={1.2} color="#F4F6F9" />
+            <GraphScene
+              nodes={graph.nodes}
+              edges={graph.edges}
+              activeId={activeId}
+              connectedIds={connectedIds}
+              reducedMotion={reducedMotion}
+              onSelect={handleToggleSelect}
+              onHover={setHoveredId}
+            />
+            <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
+          </Canvas>
+        ) : (
+          <div
+            data-testid="node-graph-fallback"
+            className="w-full h-full p-6 sm:p-8 overflow-y-auto flex flex-col justify-center gap-4"
+          >
+            <p className="text-xs uppercase tracking-[0.2em] text-[#C5CBD3]">
+              Capability Topology
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {graph.nodes.map((node) => {
+                const isSelected = selectedId === node.id;
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    onClick={() => handleToggleSelect(node.id)}
+                    className={`min-h-[44px] px-4 py-2 border text-sm transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-[#F4F6F9] text-[#0B0C10] border-[#F4F6F9] font-semibold"
+                        : "bg-[#07070A] text-[#EEF0F4] border-[#C5CBD3]/25 hover:border-[#C5CBD3]"
+                    }`}
+                  >
+                    {node.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="pointer-events-none absolute bottom-4 right-4 text-[11px] uppercase tracking-[0.18em] text-[#A9AFB9]">
+          {canRenderWebGL ? "Drag to rotate · Click node to inspect" : "Select a capability"}
+        </div>
+      </div>
+
+      {/* Accessible keyboard selector + selected node details */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#C5CBD3]/15 bg-[#0F1014] px-5 py-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {graph.nodes.map((node) => {
+            const isSelected = selectedId === node.id;
+            return (
+              <button
+                key={`chip-${node.id}`}
+                type="button"
+                onClick={() => handleToggleSelect(node.id)}
+                className={`min-h-[36px] px-3 py-1 border text-xs transition-colors cursor-pointer ${
+                  isSelected
+                    ? "bg-[#F4F6F9] text-[#0B0C10] border-[#F4F6F9] font-semibold"
+                    : "bg-[#07070A] text-[#C5CBD3] border-[#C5CBD3]/20 hover:border-[#C5CBD3]/60"
+                }`}
+              >
+                {node.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedNode ? (
+          <div className="text-xs sm:text-sm text-[#EEF0F4]">
+            <span className="text-[#C5CBD3]">{selectedNode.domain}:</span>{" "}
+            <strong>{selectedNode.label}</strong>
+            {connectedNodes.length > 0 && (
+              <span className="text-[#A9AFB9]">
+                {" "}
+                — connects with {connectedNodes.map((n) => n.label).join(", ")}
+              </span>
+            )}
+          </div>
+        ) : (
+          <span className="text-xs text-[#A9AFB9]">
+            Select any node to inspect its connections
+          </span>
+        )}
       </div>
     </div>
   );

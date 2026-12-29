@@ -2,15 +2,20 @@ import { Request, Response } from "express";
 import { prisma } from "@studio/database";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { getBackendEnv } from "../../../config/env";
 import { getJwtSecret } from "../../../utils/security";
 import { AuthRequest } from "../../../middleware/requireAuth";
 
-const COOKIE_OPTIONS = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax" as const,
-  path: "/",
-};
+function getCookieOptions() {
+  const env = getBackendEnv();
+  return {
+    httpOnly: true,
+    secure: env.isProduction || env.cookieSameSite === "none",
+    sameSite: env.cookieSameSite,
+    path: "/",
+    ...(env.cookieDomain ? { domain: env.cookieDomain } : {}),
+  };
+}
 
 export const loginAdmin = async (req: Request, res: Response) => {
   try {
@@ -36,6 +41,11 @@ export const loginAdmin = async (req: Request, res: Response) => {
       return;
     }
 
+    if (!admin.active) {
+      res.status(403).json({ error: "Account is disabled" });
+      return;
+    }
+
     const isMatch = await bcrypt.compare(password, admin.passwordHash);
     if (!isMatch) {
       res.status(401).json({ error: "Invalid credentials" });
@@ -49,7 +59,7 @@ export const loginAdmin = async (req: Request, res: Response) => {
     );
 
     res.cookie("admin_token", token, {
-      ...COOKIE_OPTIONS,
+      ...getCookieOptions(),
       maxAge: 24 * 60 * 60 * 1000,
     });
 
@@ -67,7 +77,7 @@ export const loginAdmin = async (req: Request, res: Response) => {
 };
 
 export const logoutAdmin = (_req: Request, res: Response) => {
-  res.clearCookie("admin_token", COOKIE_OPTIONS);
+  res.clearCookie("admin_token", getCookieOptions());
   res.status(200).json({ ok: true });
 };
 

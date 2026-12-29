@@ -6,32 +6,23 @@ import projectRoutes from "./api/v1/projects/projects.routes";
 import capabilityRoutes from "./api/v1/capabilities/capabilities.routes";
 import inquiryRoutes from "./api/v1/inquiries/inquiries.routes";
 import authRoutes from "./api/v1/auth/auth.routes";
-import { getJwtSecret } from "./utils/security";
+import { getBackendEnv, type BackendEnv } from "./config/env";
 
-// Fail fast if JWT_SECRET is missing
+let env: BackendEnv;
 try {
-  getJwtSecret();
+  env = getBackendEnv();
 } catch (err) {
   console.error((err as Error).message);
   process.exit(1);
 }
 
 const app = express();
-const port = process.env.PORT || 4000;
-
-const allowedOrigins = (
-  process.env.ALLOWED_ORIGINS || "http://localhost:3000,http://localhost:3001"
-)
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
 
 app.use(helmet());
 app.use(
   cors({
     origin(origin, callback) {
-      // Allow non-browser requests (e.g. server-side Next.js fetch, curl) with no Origin header
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || env.allowedOrigins.includes(origin)) {
         callback(null, true);
         return;
       }
@@ -51,6 +42,6 @@ app.get("/health", (_req, res) => {
   res.status(200).json({ status: "OK" });
 });
 
-app.listen(port, () => {
-  console.log(`API Server running on http://localhost:${port}`);
+app.listen(env.port, () => {
+  console.log(`API Server running on port ${env.port} (${env.nodeEnv})`);
 });

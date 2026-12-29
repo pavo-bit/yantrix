@@ -1,14 +1,12 @@
 import { Request, Response, NextFunction } from "express";
+import { prisma } from "@studio/database";
+import { getBackendEnv } from "../config/env";
 
 /**
- * Returns JWT_SECRET from environment or exits if missing.
+ * Returns JWT_SECRET from centralized validated environment config.
  */
 export function getJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || secret.trim().length === 0) {
-    throw new Error("FATAL: JWT_SECRET environment variable is required.");
-  }
-  return secret;
+  return getBackendEnv().jwtSecret;
 }
 
 /**
@@ -50,34 +48,60 @@ export function extractToken(req: Request): string | null {
 }
 
 /**
- * Simple in-memory fixed-window rate limiter middleware.
+ * Database-backed shared rate limiter for multi-instance deployments.
  */
-export function createRateLimiter(options: {
+export function createSharedRateLimiter(options: {
+  prefix: string;
   windowMs: number;
   max: number;
   message: string;
 }) {
-  const hits = new Map<string, { count: number; resetAt: number }>();
+  return async (req: Request, res: Response, next: NextFunction) => {
+    const ip = req.ip || req.socket.remoteAddress || "unknown";
+    const key = `${options.prefix}:${ip}`;
+    const now = new Date();
+    const nextReset = new Date(now.getTime() + options.windowMs);
 
-  return (req: Request, res: Response, next: NextFunction) => {
-    const now = Date.now();
-    const key = req.ip || req.socket.remoteAddress || "unknown";
-    const entry = hits.get(key);
+    try {
+      const result = await prisma.$transaction(async (tx) => {
+        const existing = await tx.rateLimitBucket.findUnique({ where: { key } });
 
-    if (!entry || now > entry.resetAt) {
-      hits.set(key, { count: 1, resetAt: now + options.windowMs });
+        if (!existing || existing.resetAt <= now) {
+          const updated = await tx.rateLimitBucket.upsert({
+            where: { key },
+            update: { count: 1, resetAt: nextReset },
+            create: { key, count: 1, resetAt: nextReset },
+          });
+          return { limited: false, resetAt: updated.resetAt };
+        }
+
+        if (existing.count >= options.max) {
+          return { limited: true, resetAt: existing.resetAt };
+        }
+
+        const updated = await tx.rateLimitBucket.update({
+          where: { key },
+          data: { count: { increment: 1 } },
+        });
+        return { limited: false, resetAt: updated.resetAt };
+      });
+
+      if (result.limited) {
+        const retryAfter = Math.max(
+          1,
+          Math.ceil((result.resetAt.getTime() - now.getTime()) / 1000)
+        );
+        res.setHeader("Retry-After", String(retryAfter));
+        res.status(429).json({ error: options.message });
+        return;
+      }
+
       next();
-      return;
+    } catch (err) {
+      console.error("Rate limiter storage error:", err);
+      res.status(503).json({
+        error: "Service temporarily unavailable. Please try again shortly.",
+      });
     }
-
-    if (entry.count >= options.max) {
-      const retryAfter = Math.ceil((entry.resetAt - now) / 1000);
-      res.setHeader("Retry-After", String(Math.max(1, retryAfter)));
-      res.status(429).json({ error: options.message });
-      return;
-    }
-
-    entry.count += 1;
-    next();
   };
 }

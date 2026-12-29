@@ -1,48 +1,58 @@
 "use client";
 
-import { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-import { useEnvironment } from "@react-three/drei";
-import { extend } from "@react-three/fiber";
-import { GlassMaterial } from "../materials/GlassMaterial";
+import { useEffect, useRef } from "react";
+import { useFrame, extend, type ThreeElement } from "@react-three/fiber";
 import * as THREE from "three";
+import { GlassMaterial } from "../materials/GlassMaterial";
+import { useLocalEnvMap, usePrefersReducedMotion } from "../utils/webgl";
 
 extend({ GlassMaterial });
 
-// Add type declaration for JSX so TS doesn't complain about <glassMaterial />
+type GlassShaderMaterialInstance = THREE.ShaderMaterial & {
+  uTime: number;
+  uEnvMap: THREE.Texture | null;
+};
+
 declare module "@react-three/fiber" {
   interface ThreeElements {
-    glassMaterial: any;
+    glassMaterial: ThreeElement<typeof GlassMaterial>;
   }
 }
 
 export function GlassTorus() {
-  const materialRef = useRef<any>(null);
+  const materialRef = useRef<GlassShaderMaterialInstance>(null);
   const meshRef = useRef<THREE.Mesh>(null);
+  const envMap = useLocalEnvMap();
+  const reducedMotion = usePrefersReducedMotion();
 
-  // Provide a generic environment map for the refraction (HDRI)
-  const envMap = useEnvironment({ preset: "city" });
+  useEffect(() => {
+    const mesh = meshRef.current;
+    const mat = materialRef.current;
+    return () => {
+      mesh?.geometry?.dispose();
+      mat?.dispose();
+    };
+  }, []);
 
-  useFrame((state, delta) => {
+  useFrame((_state, delta) => {
     if (materialRef.current) {
-      materialRef.current.uTime += delta;
-      // Pass the environment map to the custom shader for refraction sampling
-      if (envMap) {
+      if (!reducedMotion) {
+        materialRef.current.uTime += delta;
+      }
+      if (envMap && materialRef.current.uEnvMap !== envMap) {
         materialRef.current.uEnvMap = envMap;
       }
     }
-    if (meshRef.current) {
-      // Immense physical inertia (extremely slow rotation)
-      meshRef.current.rotation.x += delta * 0.02;
-      meshRef.current.rotation.y += delta * 0.03;
+
+    if (meshRef.current && !reducedMotion) {
+      meshRef.current.rotation.x += delta * 0.025;
+      meshRef.current.rotation.y += delta * 0.035;
     }
   });
 
   return (
-    // Scaled up by 30% (from 0.54 to 0.70)
-    <mesh ref={meshRef} position={[1.5, 0, 0]} scale={0.70}>
-      {/* High-resolution geometry for maximum optical faceting */}
-      <torusKnotGeometry args={[1.8, 0.45, 300, 24]} />
+    <mesh ref={meshRef} position={[1.4, 0, 0]} scale={0.68}>
+      <torusKnotGeometry args={[1.8, 0.45, 240, 24]} />
       <glassMaterial ref={materialRef} />
     </mesh>
   );

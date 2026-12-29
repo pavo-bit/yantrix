@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { EditorialHeader } from "@/components/ui/EditorialHeader";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { apiFetch } from "@/lib/api";
 
 export default function DashboardOverview() {
   const [stats, setStats] = useState({ inquiries: 0, projects: 0 });
@@ -12,8 +13,8 @@ export default function DashboardOverview() {
     const fetchStats = async () => {
       try {
         const [inqRes, projRes] = await Promise.all([
-          fetch("http://localhost:4000/api/v1/inquiries", { credentials: "include" }),
-          fetch("http://localhost:4000/api/v1/projects", { credentials: "include" })
+          apiFetch("/api/v1/inquiries"),
+          apiFetch("/api/v1/projects")
         ]);
         const inqData = await inqRes.json();
         const projData = await projRes.json();

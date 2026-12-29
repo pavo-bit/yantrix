@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { apiFetch } from "@/lib/api";
 
 type Inquiry = {
   id: string;
@@ -21,9 +22,7 @@ export default function InquiriesPage() {
   useEffect(() => {
     const fetchInquiries = async () => {
       try {
-        const res = await fetch("http://localhost:4000/api/v1/inquiries", {
-          credentials: "include"
-        });
+        const res = await apiFetch("/api/v1/inquiries");
         
         if (!res.ok) {
           throw new Error("Unauthorized or server error");
@@ -31,8 +30,8 @@ export default function InquiriesPage() {
         
         const data = await res.json();
         setInquiries(data);
-      } catch (err: any) {
-        setError(err.message);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Failed to load inquiries");
       } finally {
         setLoading(false);
       }

@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String
+  year        Int
+  client      String?
+  liveUrl     String?
+  published   Boolean  @default(false)
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  media        ProjectMedia[]
+  categories   Category[]
+  technologies Technology[]
+}
+
+model ProjectMedia {
+  id        String  @id @default(cuid())
+  url       String
+  type      String
+  order     Int     @default(0)
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  projects Project[]
+}
+
+model Technology {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  iconUrl  String?
+  projects Project[]
+}
+
+model CapabilityNode {
+  id          String  @id @default(cuid())
+  label       String  @unique
+  domain      String
+  description String?
+  color       String?
+  size        Int     @default(1)
+
+  sourceEdges CapabilityEdge[] @relation("SourceNode")
+  targetEdges CapabilityEdge[] @relation("TargetNode")
+}
+
+model CapabilityEdge {
+  id       String @id @default(cuid())
+  sourceId String
+  targetId String
+  weight   Int    @default(1)
+
+  sourceNode CapabilityNode @relation("SourceNode", fields: [sourceId], references: [id], onDelete: Cascade)
+  targetNode CapabilityNode @relation("TargetNode", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, targetId])
+}
+
+model Inquiry {
+  id                   String    @id @default(cuid())
+  name                 String
+  email                String
+  phone                String?
+  company              String?
+  notes                String?
+  budget               String
+  services             String
+  timeline             String
+  status               String    @default("PENDING")
+  notificationStatus   String    @default("PENDING")
+  notificationAttempts Int       @default(0)
+  notificationError    String?
+  lastAttemptAt        DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("MASTER")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

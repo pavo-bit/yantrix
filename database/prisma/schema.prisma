@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
+  url      = env("DATABASE_URL")
 }
 
 model Project {
@@ -77,16 +77,29 @@ model CapabilityEdge {
 // --- PHASE 5: DISCOVERY PORTAL (CLIENT INQUIRIES) ---
 
 model Inquiry {
-  id        String   @id @default(cuid())
-  name      String
-  email     String
-  budget    String
-  services  String   // JSON string or comma separated for SQLite ease
-  timeline  String
-  status    String   @default("PENDING") // PENDING, ACCEPTED, REJECTED
-  
+  id                   String    @id @default(cuid())
+  name                 String
+  email                String
+  phone                String?
+  company              String?
+  notes                String?
+  budget               String
+  services             String
+  timeline             String
+  status               String    @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  notificationStatus   String    @default("PENDING") // PENDING, SENT, FAILED
+  notificationAttempts Int       @default(0)
+  notificationError    String?
+  lastAttemptAt        DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
 }
 
 // --- PHASE 6: AUTHENTICATION ---
@@ -95,7 +108,8 @@ model Admin {
   id           String   @id @default(cuid())
   email        String   @unique
   passwordHash String
-  role         String   @default("MASTER")
+  role         String   @default("MASTER") // MASTER, EDITOR, VIEWER
+  active       Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }

@@ -1,3 +1,5 @@
+import { getPublicWebUrl } from "@/lib/env";
+
 export interface SiteConfig {
   brandName: string;
   wordmark: string;
@@ -17,7 +19,7 @@ export const siteConfig: SiteConfig = {
   wordmark: "Y A N T R I X",
   tagline:
     "Yantrix designs and builds ERP systems, business websites and custom applications, from the first conversation to launch and support.",
-  domain: "https://yantrix.in",
+  domain: getPublicWebUrl(),
   email: "hello@yantrix.in",
   phone: "+91 98000 00000",
   whatsappNumber: "919800000000",

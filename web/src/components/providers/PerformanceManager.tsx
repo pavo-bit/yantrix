@@ -11,24 +11,25 @@ export function PerformanceManager() {
 
   useEffect(() => {
     lastTimeRef.current = performance.now();
-    let animationFrameId = 0;
+    let animationFrameId: number;
 
     const checkPerformance = (time: number) => {
-      frameCountRef.current += 1;
-
+      frameCountRef.current++;
+      
+      // Calculate FPS every second
       if (time - lastTimeRef.current >= 1000) {
-        const fps = Math.round(
-          (frameCountRef.current * 1000) / (time - lastTimeRef.current)
-        );
+        const fps = Math.round((frameCountRef.current * 1000) / (time - lastTimeRef.current));
         fpsHistoryRef.current.push(fps);
-
+        
+        // Keep last 5 seconds of history
         if (fpsHistoryRef.current.length > 5) {
           fpsHistoryRef.current.shift();
         }
 
+        // Evaluate average FPS over the last 5 seconds
         if (fpsHistoryRef.current.length === 5) {
           const avgFps = fpsHistoryRef.current.reduce((a, b) => a + b, 0) / 5;
-
+          
           if (avgFps < 30) {
             setQualityTier("low");
           } else if (avgFps < 50) {
@@ -46,8 +47,9 @@ export function PerformanceManager() {
     };
 
     animationFrameId = requestAnimationFrame(checkPerformance);
+
     return () => cancelAnimationFrame(animationFrameId);
   }, [setQualityTier]);
 
-  return null;
+  return null; // Silent global manager
 }

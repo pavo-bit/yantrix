@@ -5,7 +5,6 @@ import { useRouter, usePathname } from "next/navigation";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { CommandPalette } from "@/components/layout/CommandPalette";
-import { apiFetch } from "@/lib/api";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -13,22 +12,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
 
   useEffect(() => {
-    let active = true;
-    apiFetch("/api/v1/auth/me")
-      .then((res) => {
-        if (!active) return;
-        if (!res.ok) {
-          router.push("/login");
-        } else {
-          setIsAuthenticated(true);
-        }
-      })
-      .catch(() => {
-        if (active) router.push("/login");
-      });
-    return () => {
-      active = false;
-    };
+    const token = localStorage.getItem("admin_token");
+    if (!token) {
+      router.push("/login");
+    } else {
+      setIsAuthenticated(true);
+    }
   }, [router, pathname]);
 
   if (!isAuthenticated) {

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUIStore } from "@/store/useUIStore";
-import { apiFetch } from "@/lib/api";
 
 export function Topbar() {
   const router = useRouter();
@@ -19,14 +18,9 @@ export function Topbar() {
     return () => clearInterval(interval);
   }, []);
 
-  const handleSignOut = async () => {
-    try {
-      await apiFetch("/api/v1/auth/logout", {
-        method: "POST",
-      });
-    } finally {
-      router.push("/login");
-    }
+  const handleSignOut = () => {
+    localStorage.removeItem("admin_token");
+    router.push("/login");
   };
 
   const { setCommandPalette } = useUIStore();

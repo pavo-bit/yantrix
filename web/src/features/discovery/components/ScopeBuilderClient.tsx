@@ -1,148 +1,311 @@
 "use client";
 
 import { useState } from "react";
+import { API_BASE_URL } from "@/lib/api";
+
+const CAPABILITY_SUGGESTIONS = [
+  "WebGL / 3D Experience",
+  "Next.js Platform",
+  "AI Systems",
+  "Backend & APIs",
+  "Design System",
+];
 
 export function ScopeBuilderClient() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  
+  const [error, setError] = useState<string | null>(null);
+
   const [formData, setFormData] = useState({
     services: "",
     budget: "",
     timeline: "",
     name: "",
-    email: ""
+    email: "",
   });
 
-  const nextStep = () => setStep((s) => Math.min(s + 1, 4));
-  const prevStep = () => setStep((s) => Math.max(s - 1, 1));
+  const validateCurrentStep = () => {
+    if (step === 1 && !formData.services.trim()) {
+      setError("Please describe or select at least one capability.");
+      return false;
+    }
+    if (step === 2 && !formData.budget) {
+      setError("Please select an allocated budget range.");
+      return false;
+    }
+    if (step === 3 && !formData.timeline.trim()) {
+      setError("Please specify your target launch timeline.");
+      return false;
+    }
+    if (step === 4) {
+      if (!formData.name.trim() || !formData.email.trim()) {
+        setError("Please provide both your name and email address.");
+        return false;
+      }
+    }
+    setError(null);
+    return true;
+  };
+
+  const nextStep = () => {
+    if (!validateCurrentStep()) return;
+    setStep((s) => Math.min(s + 1, 4));
+  };
+
+  const prevStep = () => {
+    setError(null);
+    setStep((s) => Math.max(s - 1, 1));
+  };
+
+  const toggleSuggestion = (item: string) => {
+    setError(null);
+    const current = formData.services
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const exists = current.includes(item);
+    const updated = exists
+      ? current.filter((s) => s !== item)
+      : [...current, item];
+    setFormData({ ...formData, services: updated.join(", ") });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validateCurrentStep()) return;
     setLoading(true);
+    setError(null);
+
     try {
-      const res = await fetch("/api/enquiry", {
+      const res = await fetch(`${API_BASE_URL}/api/v1/inquiries`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(formData),
       });
       if (res.ok) {
         setSuccess(true);
       } else {
-        alert("Submission failed. Please try again.");
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || "Submission failed. Please check your inputs and try again.");
       }
     } catch (err) {
       console.error(err);
-      alert("An error occurred.");
+      setError("Unable to reach the server. Please verify the API is running.");
     } finally {
       setLoading(false);
     }
   };
 
+  const resetForm = () => {
+    setFormData({
+      services: "",
+      budget: "",
+      timeline: "",
+      name: "",
+      email: "",
+    });
+    setStep(1);
+    setSuccess(false);
+    setError(null);
+  };
+
   if (success) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-center text-white">
-        <h3 className="font-editorial text-5xl mb-4">INQUIRY RECEIVED</h3>
-        <p className="font-mono text-[var(--color-muted-silver)]">We will be in touch shortly to schedule your discovery call.</p>
+      <div className="flex flex-col items-center justify-center h-full text-center text-white gap-6">
+        <h3 className="font-editorial text-5xl">INQUIRY RECEIVED</h3>
+        <p className="font-mono text-sm text-[var(--color-muted-silver)] max-w-md">
+          We will be in touch shortly to schedule your discovery call.
+        </p>
+        <button
+          type="button"
+          onClick={resetForm}
+          className="font-mono text-xs uppercase tracking-widest text-[var(--color-electric-cyan)] hover:text-white transition-colors cursor-pointer"
+        >
+          [ Start Another Inquiry ]
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="relative w-full max-w-2xl mx-auto h-full flex flex-col justify-center text-white">
-      
-      {/* Progress Bar */}
-      <div className="absolute top-0 left-0 w-full h-1 bg-white/10 rounded-full overflow-hidden">
-        <div 
-          className="h-full bg-[var(--color-electric-cyan)] transition-all duration-500 ease-out"
-          style={{ width: `${(step / 4) * 100}%` }}
-        />
+    <div className="relative w-full max-w-2xl mx-auto flex flex-col justify-center text-white">
+      {/* Step Counter & Progress Bar */}
+      <div className="mb-8">
+        <div className="flex justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--color-muted-silver)] mb-3">
+          <span>Step 0{step} / 04</span>
+          <span>{Math.round((step / 4) * 100)}%</span>
+        </div>
+        <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[var(--color-electric-cyan)] transition-all duration-500 ease-out"
+            style={{ width: `${(step / 4) * 100}%` }}
+          />
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-12">
+      <form onSubmit={handleSubmit} noValidate className="space-y-8">
         {/* Step 1: Services */}
-        <div className={`transition-opacity duration-500 absolute w-full ${step === 1 ? "opacity-100 z-10" : "opacity-0 pointer-events-none"}`}>
-          <h3 className="font-editorial text-4xl mb-6">What capabilities do you require?</h3>
-          <input 
-            type="text" 
-            placeholder="e.g. WebGL Experience, Fullstack E-Commerce"
-            aria-label="Required Services"
-            className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
-            value={formData.services}
-            onChange={(e) => setFormData({ ...formData, services: e.target.value })}
-            required={step === 1}
-          />
-        </div>
+        {step === 1 && (
+          <div>
+            <h3 className="font-editorial text-4xl mb-6">
+              What capabilities do you require?
+            </h3>
+            <div className="flex flex-wrap gap-2 mb-6">
+              {CAPABILITY_SUGGESTIONS.map((item) => {
+                const active = formData.services
+                  .split(",")
+                  .map((s) => s.trim())
+                  .includes(item);
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => toggleSuggestion(item)}
+                    className={`font-mono text-xs uppercase tracking-wider px-3 py-1.5 rounded-sm border transition-colors cursor-pointer ${
+                      active
+                        ? "border-[var(--color-electric-cyan)] bg-[var(--color-electric-cyan)]/15 text-white"
+                        : "border-white/15 text-[var(--color-muted-silver)] hover:border-white/40"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                );
+              })}
+            </div>
+            <input
+              type="text"
+              placeholder="e.g. WebGL Experience, Fullstack E-Commerce"
+              aria-label="Required Services"
+              className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
+              value={formData.services}
+              onChange={(e) => {
+                setError(null);
+                setFormData({ ...formData, services: e.target.value });
+              }}
+            />
+          </div>
+        )}
 
         {/* Step 2: Budget */}
-        <div className={`transition-opacity duration-500 absolute w-full ${step === 2 ? "opacity-100 z-10" : "opacity-0 pointer-events-none"}`}>
-          <h3 className="font-editorial text-4xl mb-6">What is your allocated budget?</h3>
-          <select 
-            aria-label="Allocated Budget"
-            className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors appearance-none"
-            value={formData.budget}
-            onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-            required={step === 2}
-          >
-            <option value="" disabled className="text-black">Select a range</option>
-            <option value="5k-15k" className="text-black">$5k - $15k</option>
-            <option value="15k-50k" className="text-black">$15k - $50k</option>
-            <option value="50k+" className="text-black">$50k+</option>
-          </select>
-        </div>
+        {step === 2 && (
+          <div>
+            <h3 className="font-editorial text-4xl mb-6">
+              What is your allocated budget?
+            </h3>
+            <select
+              aria-label="Allocated Budget"
+              className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors appearance-none"
+              value={formData.budget}
+              onChange={(e) => {
+                setError(null);
+                setFormData({ ...formData, budget: e.target.value });
+              }}
+            >
+              <option value="" disabled className="text-black">
+                Select a range
+              </option>
+              <option value="5k-15k" className="text-black">
+                $5k - $15k
+              </option>
+              <option value="15k-50k" className="text-black">
+                $15k - $50k
+              </option>
+              <option value="50k+" className="text-black">
+                $50k+
+              </option>
+            </select>
+          </div>
+        )}
 
         {/* Step 3: Timeline */}
-        <div className={`transition-opacity duration-500 absolute w-full ${step === 3 ? "opacity-100 z-10" : "opacity-0 pointer-events-none"}`}>
-          <h3 className="font-editorial text-4xl mb-6">When do you need this launched?</h3>
-          <input 
-            type="text" 
-            placeholder="e.g. Q4 2026, ASAP"
-            aria-label="Target Timeline"
-            className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
-            value={formData.timeline}
-            onChange={(e) => setFormData({ ...formData, timeline: e.target.value })}
-            required={step === 3}
-          />
-        </div>
+        {step === 3 && (
+          <div>
+            <h3 className="font-editorial text-4xl mb-6">
+              When do you need this launched?
+            </h3>
+            <input
+              type="text"
+              placeholder="e.g. Q4 2026, ASAP"
+              aria-label="Target Timeline"
+              className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
+              value={formData.timeline}
+              onChange={(e) => {
+                setError(null);
+                setFormData({ ...formData, timeline: e.target.value });
+              }}
+            />
+          </div>
+        )}
 
         {/* Step 4: Contact */}
-        <div className={`transition-opacity duration-500 absolute w-full ${step === 4 ? "opacity-100 z-10" : "opacity-0 pointer-events-none"}`}>
-          <h3 className="font-editorial text-4xl mb-6">Who shall we contact?</h3>
-          <input 
-            type="text" 
-            placeholder="Name"
-            aria-label="Full Name"
-            className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl mb-6 focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            required={step === 4}
-          />
-          <input 
-            type="email" 
-            placeholder="Email Address"
-            aria-label="Email Address"
-            className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            required={step === 4}
-          />
-        </div>
+        {step === 4 && (
+          <div>
+            <h3 className="font-editorial text-4xl mb-6">
+              Who shall we contact?
+            </h3>
+            <input
+              type="text"
+              placeholder="Name"
+              aria-label="Full Name"
+              className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl mb-6 focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
+              value={formData.name}
+              onChange={(e) => {
+                setError(null);
+                setFormData({ ...formData, name: e.target.value });
+              }}
+            />
+            <input
+              type="email"
+              placeholder="Email Address"
+              aria-label="Email Address"
+              className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
+              value={formData.email}
+              onChange={(e) => {
+                setError(null);
+                setFormData({ ...formData, email: e.target.value });
+              }}
+            />
+          </div>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="font-mono text-xs text-red-400 border border-red-500/30 bg-red-500/10 px-4 py-3 rounded-sm"
+          >
+            {error}
+          </div>
+        )}
 
         {/* Navigation Controls */}
-        <div className="absolute bottom-0 w-full flex justify-between mt-32 translate-y-32">
+        <div className="flex justify-between pt-4">
           {step > 1 ? (
-            <button type="button" onClick={prevStep} className="font-mono text-sm uppercase tracking-widest text-[var(--color-muted-silver)] hover:text-white transition-colors">
+            <button
+              type="button"
+              onClick={prevStep}
+              className="font-mono text-sm uppercase tracking-widest text-[var(--color-muted-silver)] hover:text-white transition-colors cursor-pointer"
+            >
               [ Previous ]
             </button>
-          ) : <div />}
-          
+          ) : (
+            <div />
+          )}
+
           {step < 4 ? (
-            <button type="button" onClick={nextStep} className="font-mono text-sm uppercase tracking-widest hover:text-[var(--color-electric-cyan)] transition-colors">
+            <button
+              type="button"
+              onClick={nextStep}
+              className="font-mono text-sm uppercase tracking-widest hover:text-[var(--color-electric-cyan)] transition-colors cursor-pointer"
+            >
               [ Next Step ]
             </button>
           ) : (
-            <button type="submit" disabled={loading} className="font-mono text-sm uppercase tracking-widest text-[var(--color-electric-cyan)] hover:text-white transition-colors">
+            <button
+              type="submit"
+              disabled={loading}
+              className="font-mono text-sm uppercase tracking-widest text-[var(--color-electric-cyan)] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+            >
               {loading ? "[ Transmitting... ]" : "[ Submit Inquiry ]"}
             </button>
           )}

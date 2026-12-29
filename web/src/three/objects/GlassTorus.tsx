@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useFrame, extend, type ThreeElement } from "@react-three/fiber";
-import * as THREE from "three";
+import { useRef } from "react";
+import type { ThreeElement } from "@react-three/fiber";
+import { extend, useFrame } from "@react-three/fiber";
+import { useEnvironment } from "@react-three/drei";
 import { GlassMaterial } from "../materials/GlassMaterial";
-import { useLocalEnvMap, usePrefersReducedMotion } from "../utils/webgl";
+import * as THREE from "three";
 
 extend({ GlassMaterial });
 
-type GlassShaderMaterialInstance = THREE.ShaderMaterial & {
+type GlassShaderMaterial = THREE.ShaderMaterial & {
   uTime: number;
+  uColor1: THREE.Color;
+  uColor2: THREE.Color;
   uEnvMap: THREE.Texture | null;
 };
 
+// Add type declaration for JSX so TS doesn't complain about <glassMaterial />
 declare module "@react-three/fiber" {
   interface ThreeElements {
     glassMaterial: ThreeElement<typeof GlassMaterial>;
@@ -20,39 +24,32 @@ declare module "@react-three/fiber" {
 }
 
 export function GlassTorus() {
-  const materialRef = useRef<GlassShaderMaterialInstance>(null);
+  const materialRef = useRef<GlassShaderMaterial | null>(null);
   const meshRef = useRef<THREE.Mesh>(null);
-  const envMap = useLocalEnvMap();
-  const reducedMotion = usePrefersReducedMotion();
 
-  useEffect(() => {
-    const mesh = meshRef.current;
-    const mat = materialRef.current;
-    return () => {
-      mesh?.geometry?.dispose();
-      mat?.dispose();
-    };
-  }, []);
+  // Provide a generic environment map for the refraction (HDRI)
+  const envMap = useEnvironment({ preset: "city" });
 
-  useFrame((_state, delta) => {
+  useFrame((state, delta) => {
     if (materialRef.current) {
-      if (!reducedMotion) {
-        materialRef.current.uTime += delta;
-      }
-      if (envMap && materialRef.current.uEnvMap !== envMap) {
+      materialRef.current.uTime += delta;
+      // Pass the environment map to the custom shader for refraction sampling
+      if (envMap) {
         materialRef.current.uEnvMap = envMap;
       }
     }
-
-    if (meshRef.current && !reducedMotion) {
-      meshRef.current.rotation.x += delta * 0.025;
-      meshRef.current.rotation.y += delta * 0.035;
+    if (meshRef.current) {
+      // Immense physical inertia (extremely slow rotation)
+      meshRef.current.rotation.x += delta * 0.02;
+      meshRef.current.rotation.y += delta * 0.03;
     }
   });
 
   return (
-    <mesh ref={meshRef} position={[1.4, 0, 0]} scale={0.68}>
-      <torusKnotGeometry args={[1.8, 0.45, 240, 24]} />
+    // Scaled up by 30% (from 0.54 to 0.70)
+    <mesh ref={meshRef} position={[1.5, 0, 0]} scale={0.70}>
+      {/* High-resolution geometry for maximum optical faceting */}
+      <torusKnotGeometry args={[1.8, 0.45, 300, 24]} />
       <glassMaterial ref={materialRef} />
     </mesh>
   );

@@ -11,7 +11,7 @@ const HeroScene = dynamic(() => import("../../../three/experience/HeroScene").th
 
 export function Hero() {
   return (
-    <section className="hero-section relative w-full h-screen overflow-hidden bg-transparent">
+    <section id="hero" className="hero-section relative w-full h-screen overflow-hidden bg-transparent">
       {/* 3D WebGL Background */}
       <HeroScene />
       

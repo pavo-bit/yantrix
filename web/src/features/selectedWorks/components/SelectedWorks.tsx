@@ -1,27 +1,25 @@
-import { getBackendApiUrl } from "@/lib/env";
-import type { Project } from "./ProjectCard";
 import { SelectedWorksClient } from "./SelectedWorksClient";
+import { API_BASE_URL } from "@/lib/api";
 
-export const dynamic = "force-dynamic";
+// Ensure this component always fetches fresh data from our API
+export const dynamic = 'force-dynamic';
 
 export async function SelectedWorks() {
-  let projects: Project[] = [];
-  let error: string | null = null;
+  let projects = [];
 
   try {
-    const res = await fetch(`${getBackendApiUrl()}/api/v1/projects`, {
-      cache: "no-store",
+    const res = await fetch(`${API_BASE_URL}/api/v1/projects`, {
+      cache: 'no-store'
     });
-
+    
     if (res.ok) {
-      const data = await res.json();
-      projects = Array.isArray(data) ? data : [];
+      projects = await res.json();
     } else {
-      error = `Unable to load projects (${res.status}).`;
+      console.error("Failed to fetch projects:", res.statusText);
     }
-  } catch {
-    error = "Projects service is currently unreachable.";
+  } catch (err) {
+    console.error("API Fetch Error (is the API running?):", err);
   }
 
-  return <SelectedWorksClient projects={projects} error={error} />;
+  return <SelectedWorksClient projects={projects} />;
 }

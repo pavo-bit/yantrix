@@ -1,45 +1,47 @@
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getBackendApiUrl } from "@/lib/env";
-import type { Edge, Node } from "./NodeGraph";
+import type { Node, Edge } from "./NodeGraph";
 import { NodeGraphWrapper } from "./NodeGraphWrapper";
+import { API_BASE_URL } from "@/lib/api";
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 export async function Capabilities() {
   let nodes: Node[] = [];
   let edges: Edge[] = [];
-  let error: string | null = null;
 
   try {
-    const res = await fetch(`${getBackendApiUrl()}/api/v1/capabilities`, {
-      cache: "no-store",
+    const res = await fetch(`${API_BASE_URL}/api/v1/capabilities`, {
+      cache: 'no-store'
     });
-
+    
     if (res.ok) {
       const data = await res.json();
-      nodes = Array.isArray(data.nodes) ? data.nodes : [];
-      edges = Array.isArray(data.edges) ? data.edges : [];
+      nodes = data.nodes || [];
+      edges = data.edges || [];
     } else {
-      error = `Unable to load capabilities (${res.status}).`;
+      console.error("Failed to fetch capabilities:", res.statusText);
     }
-  } catch {
-    error = "Capabilities service is currently unreachable.";
+  } catch (err) {
+    console.error("API Fetch Error:", err);
   }
 
   return (
-    <section
-      id="capabilities"
-      className="max-w-6xl mx-auto px-6 sm:px-8 py-20 lg:py-32 border-b border-[#C5CBD3]/15"
-    >
-      <div className="space-y-12">
-        <SectionHeading
-          eyebrow="Architecture"
-          title="Systems & technical capabilities."
-          description="Explore how our frontend, ERP, API and database layers connect in production."
-        />
-
-        <NodeGraphWrapper nodes={nodes} edges={edges} error={error} />
+    <section id="capabilities" className="relative w-full h-screen bg-[var(--color-deep-void)] overflow-hidden">
+      
+      {/* Editorial Title */}
+      <div className="absolute top-12 right-12 z-20 text-right">
+        <h2 className="font-editorial text-5xl md:text-7xl font-light text-[var(--color-electric-platinum)]">
+          CORE <span className="italic">CAPABILITIES</span>
+        </h2>
+        <div className="font-mono text-sm uppercase tracking-widest mt-2 text-[var(--color-muted-silver)]">
+          Interactive Node Topology
+        </div>
       </div>
+
+      {/* 3D WebGL Graph */}
+      <div className="absolute inset-0 z-10">
+        <NodeGraphWrapper nodes={nodes} edges={edges} />
+      </div>
+      
     </section>
   );
 }

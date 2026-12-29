@@ -8,7 +8,7 @@ interface WebGLTrackerProps {
   showPerf?: boolean;
 }
 
-export function WebGLTracker({ sceneName, showPerf = true }: WebGLTrackerProps) {
+export function WebGLTracker({ sceneName }: WebGLTrackerProps) {
   const { registerScene, unregisterScene } = usePerformanceStore();
 
   useEffect(() => {

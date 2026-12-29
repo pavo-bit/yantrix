@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { apiFetch } from "@/lib/api";
 
 type Project = {
   id: string;
@@ -20,7 +18,7 @@ export default function ProjectsPage() {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const res = await apiFetch("/api/v1/projects");
+        const res = await fetch("http://localhost:4000/api/v1/projects");
         const data = await res.json();
         setProjects(data);
       } catch (err) {
@@ -41,12 +39,9 @@ export default function ProjectsPage() {
           <h1 className="font-serif text-3xl font-light text-white">Project Portfolio</h1>
           <p className="font-mono text-sm text-white/40 mt-2">Manage published work</p>
         </div>
-        <Link
-          href="/cms/works"
-          className="px-4 py-2 bg-white text-black font-mono text-xs uppercase tracking-widest hover:bg-white/90 transition-colors"
-        >
-          Manage in CMS
-        </Link>
+        <button className="px-4 py-2 bg-white text-black font-mono text-xs uppercase tracking-widest hover:bg-white/90 transition-colors">
+          + New Project
+        </button>
       </div>
 
       <div className="bg-[#0a0a0a] border border-white/10 rounded-xl overflow-hidden">

@@ -1,5 +1,4 @@
 import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -148,26 +147,20 @@ async function main() {
     create: { sourceId: nextNode.id, targetId: nodejsNode.id, weight: 1 }
   });
 
-  // --- AUTHENTICATION ---
-  const adminEmail = (process.env.ADMIN_EMAIL || "admin@yantrix.in").trim().toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD;
-
-  if (!adminPassword) {
-    console.log("Skipping admin seed: ADMIN_PASSWORD environment variable is not set.");
-  } else {
-    console.log("Seeding admin...");
-    const passwordHash = await bcrypt.hash(adminPassword, 10);
-
-    await prisma.admin.upsert({
-      where: { email: adminEmail },
-      update: {},
-      create: {
-        email: adminEmail,
-        passwordHash,
-        role: "MASTER",
-      },
-    });
-  }
+  // --- PHASE 6: AUTHENTICATION ---
+  console.log("Seeding admin...");
+  // Password is 'password123' hashed with bcrypt (salt rounds 10)
+  const masterPasswordHash = "$2b$10$9zXGBocS5HWeqxqGoXbf7.uiMbA0368MOgyasmGRd3U5/fewPWKHS";
+  
+  await prisma.admin.upsert({
+    where: { email: "admin@studio.com" },
+    update: { passwordHash: masterPasswordHash },
+    create: {
+      email: "admin@studio.com",
+      passwordHash: masterPasswordHash,
+      role: "MASTER"
+    }
+  });
 
   console.log("Seeding complete.");
 }

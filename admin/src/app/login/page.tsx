@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiFetch } from "@/lib/api";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("admin@studio.com");
+  const [password, setPassword] = useState("password123");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -17,7 +16,7 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const res = await apiFetch("/api/v1/auth/login", {
+      const res = await fetch("http://localhost:4000/api/v1/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
@@ -26,6 +25,9 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (res.ok) {
+        // Store JWT token securely (for this MVP, localStorage is used. HTTP-Only cookies are better for prod).
+        localStorage.setItem("admin_token", data.token);
+        
         // Next.js client-side redirect to dashboard
         router.push("/");
       } else {

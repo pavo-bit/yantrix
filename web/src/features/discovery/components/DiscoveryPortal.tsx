@@ -1,48 +1,35 @@
-import { MessageSquare } from "lucide-react";
-import { EnquiryForm } from "@/features/enquiry/EnquiryForm";
-import { siteConfig } from "@/content/site";
+import { ScopeBuilderClient } from "./ScopeBuilderClient";
 
 export function DiscoveryPortal() {
-  const whatsappUrl = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
-    "Hi Yantrix, I would like to discuss a project."
-  )}`;
-
   return (
-    <section
-      id="discovery"
-      className="max-w-6xl mx-auto px-6 sm:px-8 py-20 lg:py-28"
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-5 space-y-6">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#C5CBD3]">
-            Start a conversation
-          </p>
-          <h2 className="font-[family-name:var(--font-heading)] text-4xl sm:text-5xl font-normal text-[#EEF0F4] leading-[1.1]">
-            Tell us what your team is trying to solve.
+    <section id="discovery" className="relative w-full min-h-screen bg-[var(--color-deep-void)] overflow-hidden flex flex-col md:flex-row border-t border-white/10">
+      
+      {/* Left Column: Branding / Info */}
+      <div className="w-full md:w-1/3 h-full flex flex-col justify-between p-12 bg-black/40 border-r border-white/5 relative z-10">
+        <div>
+          <h2 className="font-editorial text-5xl font-light text-[var(--color-electric-platinum)]">
+            DISCOVERY <br />
+            <span className="italic">PORTAL</span>
           </h2>
-          <p className="text-base text-[#A9AFB9] leading-relaxed">
-            Share a short brief in three quick steps or message us directly on
-            WhatsApp. We reply {siteConfig.replyTime.toLowerCase()} with clear
-            next steps.
+          <p className="font-mono text-sm uppercase tracking-widest mt-4 text-[var(--color-muted-silver)]">
+            Client Scope Builder
           </p>
-
-          <div className="pt-2">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 border border-[#C5CBD3]/35 text-xs font-semibold uppercase tracking-[0.14em] text-[#EEF0F4] hover:border-[#C5CBD3] hover:bg-[#0F1014] transition-colors"
-            >
-              <MessageSquare className="w-4 h-4" aria-hidden="true" />
-              <span>Message on WhatsApp</span>
-            </a>
-          </div>
         </div>
 
-        <div className="lg:col-span-7">
-          <EnquiryForm />
+        <div className="font-mono text-xs text-[var(--color-muted-silver)]/50">
+          SECURE CONNECTION <br/>
+          ENCRYPTED TRANSMISSION
         </div>
       </div>
+
+      {/* Right Column: Multi-step Form */}
+      <div className="w-full md:w-2/3 h-full relative p-12 flex items-center justify-center">
+        {/* Ambient background glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[var(--color-electric-cyan)] rounded-full blur-[150px] opacity-10 pointer-events-none" />
+        
+        <ScopeBuilderClient />
+      </div>
+
     </section>
   );
 }

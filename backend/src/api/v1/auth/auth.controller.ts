@@ -2,38 +2,20 @@ import { Request, Response } from "express";
 import { prisma } from "@studio/database";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { getBackendEnv } from "../../../config/env";
-import { getJwtSecret } from "../../../utils/security";
-import { AuthRequest } from "../../../middleware/requireAuth";
 
-function getCookieOptions() {
-  const env = getBackendEnv();
-  return {
-    httpOnly: true,
-    secure: env.isProduction || env.cookieSameSite === "none",
-    sameSite: env.cookieSameSite,
-    path: "/",
-    ...(env.cookieDomain ? { domain: env.cookieDomain } : {}),
-  };
-}
+const JWT_SECRET = process.env.JWT_SECRET || "super-secret-development-key-change-in-production";
 
 export const loginAdmin = async (req: Request, res: Response) => {
   try {
-    const { email, password } = req.body ?? {};
+    const { email, password } = req.body;
 
-    if (
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      !email.trim() ||
-      !password
-    ) {
+    if (!email || !password) {
       res.status(400).json({ error: "Email and password are required" });
       return;
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
     const admin = await prisma.admin.findUnique({
-      where: { email: normalizedEmail },
+      where: { email }
     });
 
     if (!admin) {
@@ -41,46 +23,38 @@ export const loginAdmin = async (req: Request, res: Response) => {
       return;
     }
 
-    if (!admin.active) {
-      res.status(403).json({ error: "Account is disabled" });
-      return;
-    }
-
     const isMatch = await bcrypt.compare(password, admin.passwordHash);
+
     if (!isMatch) {
       res.status(401).json({ error: "Invalid credentials" });
       return;
     }
 
+    // Sign JWT Token
     const token = jwt.sign(
       { id: admin.id, email: admin.email, role: admin.role },
-      getJwtSecret(),
-      { expiresIn: "1d" }
+      JWT_SECRET,
+      { expiresIn: "1d" } // Token expires in 1 day
     );
 
-    res.cookie("admin_token", token, {
-      ...getCookieOptions(),
-      maxAge: 24 * 60 * 60 * 1000,
-    });
-
     res.json({
+      token,
       admin: {
         id: admin.id,
         email: admin.email,
-        role: admin.role,
-      },
+        role: admin.role
+      }
     });
+
   } catch (error) {
     console.error("Login Error:", error);
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
 
-export const logoutAdmin = (_req: Request, res: Response) => {
-  res.clearCookie("admin_token", getCookieOptions());
-  res.status(200).json({ ok: true });
-};
-
-export const getMe = async (req: AuthRequest, res: Response) => {
-  res.json({ admin: req.user });
+// Optional endpoint to verify token validity (useful for frontend initialization)
+export const getMe = async (req: Request, res: Response) => {
+  // @ts-ignore - set by requireAuth middleware
+  const admin = req.user;
+  res.json({ admin });
 };

@@ -6,7 +6,13 @@ import gsap from "gsap";
 export function HeroOverlay() {
   const overlayRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
-  const metadataRef = useRef<HTMLDivElement>(null);
+
+  const scrollToSection = (id: string) => {
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   useEffect(() => {
     // Premium, heavy motion design
@@ -67,10 +73,34 @@ export function HeroOverlay() {
         <div className="col-span-6 md:col-span-9 flex justify-end">
           <div className="flex flex-col gap-3 text-right pointer-events-auto">
             <span className="text-[11px] font-medium tracking-[0.3em] text-[var(--color-muted-silver)]/50 uppercase mb-3">INDEX</span>
-            <span className="text-[13px] font-medium tracking-[0.2em] text-white uppercase transition-opacity duration-700">01 — Hero</span>
-            <span className="text-[13px] font-medium tracking-[0.2em] text-[var(--color-muted-silver)]/40 uppercase hover:text-white transition-colors duration-700 cursor-pointer">02 — Selected Works</span>
-            <span className="text-[13px] font-medium tracking-[0.2em] text-[var(--color-muted-silver)]/40 uppercase hover:text-white transition-colors duration-700 cursor-pointer">03 — Capabilities</span>
-            <span className="text-[13px] font-medium tracking-[0.2em] text-[var(--color-muted-silver)]/40 uppercase hover:text-white transition-colors duration-700 cursor-pointer">04 — Discovery</span>
+            <button
+              type="button"
+              onClick={() => scrollToSection("hero")}
+              className="text-right text-[13px] font-medium tracking-[0.2em] text-white uppercase transition-opacity duration-700 cursor-pointer"
+            >
+              01 — Hero
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("selected-works")}
+              className="text-right text-[13px] font-medium tracking-[0.2em] text-[var(--color-muted-silver)]/60 uppercase hover:text-white transition-colors duration-700 cursor-pointer"
+            >
+              02 — Selected Works
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("capabilities")}
+              className="text-right text-[13px] font-medium tracking-[0.2em] text-[var(--color-muted-silver)]/60 uppercase hover:text-white transition-colors duration-700 cursor-pointer"
+            >
+              03 — Capabilities
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("discovery")}
+              className="text-right text-[13px] font-medium tracking-[0.2em] text-[var(--color-muted-silver)]/60 uppercase hover:text-white transition-colors duration-700 cursor-pointer"
+            >
+              04 — Discovery
+            </button>
           </div>
         </div>
       </header>
@@ -114,9 +144,15 @@ export function HeroOverlay() {
         </div>
 
         {/* SCROLL INDICATOR */}
-        <div className="col-span-6 md:col-span-3 flex flex-col gap-2.5 items-end text-right reveal-fade-late opacity-0">
+        <div className="col-span-6 md:col-span-3 flex flex-col gap-2.5 items-end text-right reveal-fade-late opacity-0 pointer-events-auto">
           <span className="text-[12px] font-medium text-[var(--color-muted-silver)]/70 uppercase tracking-[0.25em]">SCROLL</span>
-          <span className="text-[16px] font-medium text-white uppercase tracking-[0.05em] scroll-indicator">Explore ↓</span>
+          <button
+            type="button"
+            onClick={() => scrollToSection("selected-works")}
+            className="text-[16px] font-medium text-white uppercase tracking-[0.05em] scroll-indicator cursor-pointer hover:text-[var(--color-electric-cyan)] transition-colors"
+          >
+            Explore ↓
+          </button>
         </div>
       </footer>
       

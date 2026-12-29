@@ -1,37 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { apiFetch, SITE_URL } from "@/lib/api";
+import { useCallback, useEffect, useState } from "react";
 import { EditorialHeader } from "@/components/ui/EditorialHeader";
 import { SplitPaneLayout } from "@/components/layout/SplitPaneLayout";
 
+type WorkProject = {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  published: boolean;
+};
+
 export default function SelectedWorksCMS() {
-  const [projects, setProjects] = useState<any[]>([]);
+  const [projects, setProjects] = useState<WorkProject[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedProject, setSelectedProject] = useState<any | null>(null);
+  const [selectedProject, setSelectedProject] = useState<WorkProject | null>(null);
 
   // Form states
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [published, setPublished] = useState(false);
 
-  useEffect(() => {
-    fetchProjects();
-  }, []);
-
-  useEffect(() => {
-    if (selectedProject) {
-      setTitle(selectedProject.title);
-      setDescription(selectedProject.description);
-      setPublished(selectedProject.published);
-    }
-  }, [selectedProject]);
-
-  const fetchProjects = async () => {
+  const fetchProjects = useCallback(async () => {
     try {
-      const token = localStorage.getItem("admin_token");
-      const res = await fetch("http://localhost:4000/api/v1/projects", {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await apiFetch("/api/v1/projects");
+      if (!res.ok) throw new Error("Could not load projects");
       const data = await res.json();
       setProjects(data);
     } catch (err) {
@@ -39,17 +34,41 @@ export default function SelectedWorksCMS() {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch("/api/v1/projects")
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load projects");
+        return res.json();
+      })
+      .then((data) => {
+        if (active) setProjects(data);
+      })
+      .catch((err) => console.error(err))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSelectProject = (project: WorkProject) => {
+    setSelectedProject(project);
+    setTitle(project.title);
+    setDescription(project.description);
+    setPublished(project.published);
   };
 
   const handleSave = async () => {
     if (!selectedProject) return;
     try {
-      const token = localStorage.getItem("admin_token");
-      const res = await fetch(`http://localhost:4000/api/v1/projects/${selectedProject.id}`, {
+      const res = await apiFetch(`/api/v1/projects/${selectedProject.id}`, {
         method: "PUT",
         headers: { 
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}` 
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({ title, description, published })
       });
@@ -82,7 +101,7 @@ export default function SelectedWorksCMS() {
           {projects.map((project) => (
             <button
               key={project.id}
-              onClick={() => setSelectedProject(project)}
+              onClick={() => handleSelectProject(project)}
               className={`w-full flex items-center justify-between p-4 border rounded-sm transition-all text-left ${
                 selectedProject?.id === project.id 
                   ? "bg-white/10 border-white/20" 
@@ -164,7 +183,7 @@ export default function SelectedWorksCMS() {
     </div>
   );
 
-  const previewUrl = selectedProject ? `http://localhost:3000` : "http://localhost:3000";
+  const previewUrl = SITE_URL;
 
   return (
     <div className="space-y-8">

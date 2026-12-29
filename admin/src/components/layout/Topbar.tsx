@@ -11,7 +11,10 @@ export function Topbar() {
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      setTime(now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit' }) + ' UTC' + (now.getTimezoneOffset() / -60));
+      const offset = -now.getTimezoneOffset();
+      const pad = (n: number) => String(Math.floor(Math.abs(n))).padStart(2, "0");
+      const zone = `UTC${offset < 0 ? "-" : "+"}${pad(offset / 60)}:${pad(offset % 60)}`;
+      setTime(`${now.toLocaleTimeString("en-US", { hour12: false })} ${zone}`);
     };
     updateTime();
     const interval = setInterval(updateTime, 1000);
@@ -72,7 +75,7 @@ export function Topbar() {
           <div className="w-6 h-6 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs">
             A
           </div>
-          <span>admin@studio.com</span>
+          <span>Sign out</span>
         </button>
       </div>
 

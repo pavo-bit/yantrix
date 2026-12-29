@@ -2,14 +2,13 @@ import { Request, Response } from "express";
 import { prisma } from "@studio/database";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-
-const JWT_SECRET = process.env.JWT_SECRET || "super-secret-development-key-change-in-production";
+import { JWT_SECRET } from "../../../config";
 
 export const loginAdmin = async (req: Request, res: Response) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
 
-    if (!email || !password) {
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
       res.status(400).json({ error: "Email and password are required" });
       return;
     }

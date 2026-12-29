@@ -1,13 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { apiFetch, SITE_URL } from "@/lib/api";
+import { useCallback, useEffect, useState } from "react";
 import { EditorialHeader } from "@/components/ui/EditorialHeader";
 import { SplitPaneLayout } from "@/components/layout/SplitPaneLayout";
 
+type CapabilityNode = {
+  id: string;
+  label: string;
+  domain: string;
+  color?: string | null;
+  size: number;
+};
+
 export default function CapabilitiesCMS() {
-  const [nodes, setNodes] = useState<any[]>([]);
+  const [nodes, setNodes] = useState<CapabilityNode[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedNode, setSelectedNode] = useState<any | null>(null);
+  const [selectedNode, setSelectedNode] = useState<CapabilityNode | null>(null);
 
   // Form states
   const [label, setLabel] = useState("");
@@ -15,22 +24,9 @@ export default function CapabilitiesCMS() {
   const [color, setColor] = useState("");
   const [size, setSize] = useState("");
 
-  useEffect(() => {
-    fetchCapabilities();
-  }, []);
-
-  useEffect(() => {
-    if (selectedNode) {
-      setLabel(selectedNode.label);
-      setDomain(selectedNode.domain);
-      setColor(selectedNode.color || "#ffffff");
-      setSize(selectedNode.size.toString());
-    }
-  }, [selectedNode]);
-
-  const fetchCapabilities = async () => {
+  const fetchCapabilities = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:4000/api/v1/capabilities");
+      const res = await apiFetch("/api/v1/capabilities");
       const data = await res.json();
       setNodes(data.nodes || []);
     } catch (err) {
@@ -38,17 +34,39 @@ export default function CapabilitiesCMS() {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch("/api/v1/capabilities")
+      .then((res) => res.json())
+      .then((data) => {
+        if (active) setNodes(data.nodes || []);
+      })
+      .catch((err) => console.error(err))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSelectNode = (node: CapabilityNode) => {
+    setSelectedNode(node);
+    setLabel(node.label);
+    setDomain(node.domain);
+    setColor(node.color || "#ffffff");
+    setSize(node.size.toString());
   };
 
   const handleSave = async () => {
     if (!selectedNode) return;
     try {
-      const token = localStorage.getItem("admin_token");
-      const res = await fetch(`http://localhost:4000/api/v1/capabilities/nodes/${selectedNode.id}`, {
+      const res = await apiFetch(`/api/v1/capabilities/nodes/${selectedNode.id}`, {
         method: "PUT",
         headers: { 
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}` 
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({ label, domain, color, size })
       });
@@ -80,7 +98,7 @@ export default function CapabilitiesCMS() {
           {nodes.map((node) => (
             <button
               key={node.id}
-              onClick={() => setSelectedNode(node)}
+              onClick={() => handleSelectNode(node)}
               className={`w-full flex items-center justify-between p-4 border rounded-sm transition-all text-left ${
                 selectedNode?.id === node.id 
                   ? "bg-white/10 border-white/20" 
@@ -95,7 +113,7 @@ export default function CapabilitiesCMS() {
               </div>
               <div 
                 className="w-4 h-4 rounded-full border border-white/20" 
-                style={{ backgroundColor: node.color }}
+                style={{ backgroundColor: node.color || "#ffffff" }}
               />
             </button>
           ))}
@@ -168,7 +186,7 @@ export default function CapabilitiesCMS() {
     </div>
   );
 
-  const previewUrl = "http://localhost:3000"; // Capabilities section is on main page
+  const previewUrl = SITE_URL; // Capabilities section is on main page
 
   return (
     <div className="space-y-8">

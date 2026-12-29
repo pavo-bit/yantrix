@@ -35,7 +35,7 @@ const getSphericalPositions = (nodes: Node[]) => {
   const phi = Math.PI * (3 - Math.sqrt(5)); // golden angle
   
   nodes.forEach((node, i) => {
-    const y = 1 - (i / (nodes.length - 1)) * 2; // y goes from 1 to -1
+    const y = 1 - (i / Math.max(1, nodes.length - 1)) * 2; // y goes from 1 to -1
     const radius = Math.sqrt(1 - y * y); // radius at y
     const theta = phi * i; // golden angle increment
 
@@ -144,6 +144,8 @@ function GraphScene({
 export function NodeGraphClient({ nodes, edges }: NodeGraphProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  // This component is client only, so window is always available
+  const [canDrag] = useState(() => window.matchMedia("(pointer: fine)").matches);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
   const selectedNode = useMemo(
@@ -190,11 +192,8 @@ export function NodeGraphClient({ nodes, edges }: NodeGraphProps) {
           }
         />
         
-        <OrbitControls 
-          enableZoom={false} 
-          enablePan={false}
-          autoRotate={false}
-        />
+        {/* Drag-to-rotate is mouse only: on touch screens it would trap page scrolling */}
+        {canDrag && <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />}
       </Canvas>
 
       {/* Selected Node Inspector */}
@@ -246,7 +245,7 @@ export function NodeGraphClient({ nodes, edges }: NodeGraphProps) {
       {/* HUD overlay */}
       <div className="absolute bottom-12 right-12 z-10 font-mono text-[10px] text-[var(--color-electric-platinum)] opacity-50 text-right uppercase tracking-widest">
         Interactive Domain Topology <br/>
-        Drag to rotate · Click node to inspect
+        {canDrag ? "Drag to rotate · Click node to inspect" : "Tap a node to inspect"}
       </div>
     </div>
   );

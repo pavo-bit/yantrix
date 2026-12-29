@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
 import { useEffect, useState } from "react";
 import { EditorialHeader } from "@/components/ui/EditorialHeader";
 import { GlassPanel } from "@/components/ui/GlassPanel";
@@ -11,10 +12,9 @@ export default function DashboardOverview() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const token = localStorage.getItem("admin_token");
         const [inqRes, projRes] = await Promise.all([
-          fetch("http://localhost:4000/api/v1/inquiries", { headers: { Authorization: `Bearer ${token}` } }),
-          fetch("http://localhost:4000/api/v1/projects")
+          apiFetch("/api/v1/inquiries"),
+          apiFetch("/api/v1/projects")
         ]);
         const inqData = await inqRes.json();
         const projData = await projRes.json();

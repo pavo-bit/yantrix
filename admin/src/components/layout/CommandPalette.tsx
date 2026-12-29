@@ -35,12 +35,12 @@ export function CommandPalette() {
 
   if (!isCommandPaletteOpen) return null;
 
-  // Mock static search results for MVP architecture
   const searchResults = [
-    { label: "New Project", group: "Actions", href: "/ops/projects/new" },
+    { label: "Operations Center", group: "Pages", href: "/" },
+    { label: "Inquiries", group: "Pages", href: "/inquiries" },
+    { label: "Projects", group: "Pages", href: "/projects" },
     { label: "Selected Works CMS", group: "Pages", href: "/cms/works" },
-    { label: "Quantum Odyssey", group: "Projects", href: "/ops/projects/quantum-odyssey" },
-    { label: "System Settings", group: "System", href: "/system/settings" },
+    { label: "Capabilities CMS", group: "Pages", href: "/cms/capabilities" },
   ].filter(item => item.label.toLowerCase().includes(query.toLowerCase()));
 
   return (
@@ -65,6 +65,12 @@ export function CommandPalette() {
             className="flex-1 bg-transparent text-white font-mono text-lg focus:outline-none placeholder:text-white/20"
             placeholder="Type a command or search..."
             value={query}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && searchResults[0]) {
+                setCommandPalette(false);
+                router.push(searchResults[0].href);
+              }
+            }}
             onChange={(e) => setQuery(e.target.value)}
           />
           <kbd className="font-mono text-[10px] text-white/40 border border-white/10 rounded px-1.5 py-0.5 ml-2">ESC</kbd>
@@ -97,10 +103,6 @@ export function CommandPalette() {
 
         {/* Footer */}
         <div className="px-4 py-3 border-t border-white/10 bg-[#050505] flex items-center gap-4">
-          <div className="flex items-center gap-2 font-mono text-[10px] text-white/40 uppercase tracking-widest">
-            <span>Navigate</span>
-            <kbd className="border border-white/10 rounded px-1">↑↓</kbd>
-          </div>
           <div className="flex items-center gap-2 font-mono text-[10px] text-white/40 uppercase tracking-widest">
             <span>Select</span>
             <kbd className="border border-white/10 rounded px-1">ENTER</kbd>

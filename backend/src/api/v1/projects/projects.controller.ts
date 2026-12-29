@@ -1,10 +1,11 @@
 import { Request, Response } from "express";
 import { prisma } from "@studio/database";
+import { hasValidToken } from "../../../middleware/requireAuth";
 
 export const getProjects = async (req: Request, res: Response) => {
   try {
-    // If request comes with auth token (admin), return all projects, else return published
-    const isAdmin = req.headers.authorization ? true : false;
+    // Drafts are only returned to a verified admin
+    const isAdmin = hasValidToken(req);
     
     const projects = await prisma.project.findMany({
       where: isAdmin ? {} : { published: true },
@@ -27,7 +28,12 @@ export const getProjects = async (req: Request, res: Response) => {
 export const updateProject = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { title, description, published } = req.body;
+    const { title, description, published } = req.body ?? {};
+    const badText = (v: unknown) => v !== undefined && (typeof v !== "string" || !v.trim());
+    if (badText(title) || badText(description) || (published !== undefined && typeof published !== "boolean")) {
+      res.status(400).json({ error: "Invalid project data" });
+      return;
+    }
 
     const project = await prisma.project.update({
       where: { id: id as string },

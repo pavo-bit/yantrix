@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
 import { useEffect, useState } from "react";
 
 type Project = {
@@ -18,7 +19,8 @@ export default function ProjectsPage() {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const res = await fetch("http://localhost:4000/api/v1/projects");
+        const res = await apiFetch("/api/v1/projects");
+        if (!res.ok) throw new Error("Could not load projects");
         const data = await res.json();
         setProjects(data);
       } catch (err) {

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 type NavGroup = {
   title: string;
-  items: { label: string; href: string; readonly?: boolean }[];
+  items: { label: string; href: string; readonly?: boolean; soon?: boolean }[];
 };
 
 const navigation: NavGroup[] = [
@@ -18,34 +18,34 @@ const navigation: NavGroup[] = [
   {
     title: "Website CMS",
     items: [
-      { label: "Hero", href: "/cms/hero", readonly: true },
+      { label: "Hero", href: "/cms/hero", soon: true },
       { label: "Selected Works", href: "/cms/works" },
       { label: "Capabilities", href: "/cms/capabilities" },
-      { label: "Discovery Portal", href: "/cms/discovery" },
+      { label: "Inquiries", href: "/inquiries" },
     ],
   },
   {
     title: "Studio",
     items: [
-      { label: "Projects", href: "/ops/projects" },
-      { label: "Clients", href: "/ops/clients" },
-      { label: "Meetings", href: "/ops/meetings" },
-      { label: "Media", href: "/ops/media" },
+      { label: "Projects", href: "/projects" },
+      { label: "Clients", href: "/ops/clients", soon: true },
+      { label: "Meetings", href: "/ops/meetings", soon: true },
+      { label: "Media", href: "/ops/media", soon: true },
     ],
   },
   {
     title: "Insights",
     items: [
-      { label: "Analytics", href: "/insights/analytics" },
-      { label: "Logs", href: "/insights/logs" },
+      { label: "Analytics", href: "/insights/analytics", soon: true },
+      { label: "Logs", href: "/insights/logs", soon: true },
     ],
   },
   {
     title: "System",
     items: [
-      { label: "Settings", href: "/system/settings" },
-      { label: "Users", href: "/system/users" },
-      { label: "Security", href: "/system/security" },
+      { label: "Settings", href: "/system/settings", soon: true },
+      { label: "Users", href: "/system/users", soon: true },
+      { label: "Security", href: "/system/security", soon: true },
     ],
   },
 ];
@@ -56,7 +56,7 @@ export function Sidebar() {
   return (
     <aside className="w-64 border-r border-white/5 bg-[#050505] flex flex-col h-screen shrink-0 relative z-20">
       <div className="p-8 border-b border-white/5 flex flex-col gap-1">
-        <h2 className="font-serif text-2xl tracking-wide font-light text-white">STUDIO</h2>
+        <h2 className="font-serif text-2xl tracking-wide font-light text-white">YANTRIX</h2>
         <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-electric-cyan)]">OS v2.0</p>
       </div>
 
@@ -69,6 +69,14 @@ export function Sidebar() {
             <nav className="space-y-1">
               {group.items.map((item) => {
                 const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                if (item.soon) {
+                  return (
+                    <span key={item.href} className="flex items-center justify-between px-4 py-2.5 text-white/25 cursor-default">
+                      <span className="font-mono text-xs tracking-wider">{item.label}</span>
+                      <span className="font-mono text-[9px] uppercase tracking-widest">Soon</span>
+                    </span>
+                  );
+                }
                 return (
                   <Link
                     key={item.href}

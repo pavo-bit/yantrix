@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -149,18 +150,23 @@ async function main() {
 
   // --- PHASE 6: AUTHENTICATION ---
   console.log("Seeding admin...");
-  // Password is 'password123' hashed with bcrypt (salt rounds 10)
-  const masterPasswordHash = "$2b$10$9zXGBocS5HWeqxqGoXbf7.uiMbA0368MOgyasmGRd3U5/fewPWKHS";
-  
-  await prisma.admin.upsert({
-    where: { email: "admin@studio.com" },
-    update: { passwordHash: masterPasswordHash },
-    create: {
-      email: "admin@studio.com",
-      passwordHash: masterPasswordHash,
-      role: "MASTER"
-    }
-  });
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (email && password && password.length >= 12) {
+    const passwordHash = await bcrypt.hash(password, 12);
+    await prisma.admin.upsert({
+      where: { email },
+      update: { passwordHash },
+      create: { email, passwordHash, role: "MASTER" },
+    });
+  } else {
+    console.warn("Admin not created: set ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters).");
+  }
+  // Remove the old default account whose password was published in the repository
+  if (email !== "admin@studio.com") {
+    await prisma.admin.deleteMany({ where: { email: "admin@studio.com" } });
+  }
 
   console.log("Seeding complete.");
 }

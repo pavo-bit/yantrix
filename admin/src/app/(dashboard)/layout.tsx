@@ -1,24 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { CommandPalette } from "@/components/layout/CommandPalette";
 
+const emptySubscribe = () => () => {};
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const isAuthenticated = useSyncExternalStore(
+    emptySubscribe,
+    () => Boolean(localStorage.getItem("admin_token")),
+    () => false
+  );
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    const token = localStorage.getItem("admin_token");
-    if (!token) {
+    if (!isAuthenticated) {
       router.push("/login");
-    } else {
-      setIsAuthenticated(true);
     }
-  }, [router, pathname]);
+  }, [isAuthenticated, router, pathname]);
 
   if (!isAuthenticated) {
     return <div className="min-h-screen bg-[#050505]" />; // Loading skeleton

@@ -14,6 +14,7 @@ export function SelectedWorksClient({ projects }: { projects: Project[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   useEffect(() => {
@@ -27,10 +28,12 @@ export function SelectedWorksClient({ projects }: { projects: Project[] }) {
       if (e.key === "Escape") setSelectedProject(null);
     };
     window.addEventListener("keydown", handleKeyDown);
+    const opener = openerRef.current;
     getLenis()?.stop(); // hold the page still behind the dialog
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       getLenis()?.start();
+      opener?.focus({ preventScroll: true });
     };
   }, [selectedProject]);
 
@@ -70,7 +73,10 @@ export function SelectedWorksClient({ projects }: { projects: Project[] }) {
                 key={project.id}
                 index={index}
                 project={project}
-                onSelect={setSelectedProject}
+                onSelect={(picked) => {
+                  openerRef.current = document.activeElement as HTMLElement | null;
+                  setSelectedProject(picked);
+                }}
               />
             ))
           ) : (
@@ -115,6 +121,7 @@ export function SelectedWorksClient({ projects }: { projects: Project[] }) {
           >
             <div className="relative h-72 md:h-auto min-h-[320px] bg-black">
               <Image
+                unoptimized={!selectedProject.media[0]?.url.startsWith("https://images.unsplash.com/") && Boolean(selectedProject.media[0])}
                 src={
                   selectedProject.media[0]?.url ||
                   "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000&auto=format&fit=crop"
@@ -129,11 +136,12 @@ export function SelectedWorksClient({ projects }: { projects: Project[] }) {
               <div>
                 <div className="flex items-center justify-between gap-4 mb-4">
                   <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-electric-cyan)]">
-                    {selectedProject.client} · {selectedProject.year}
+                    {[selectedProject.client, selectedProject.year].filter(Boolean).join(" · ")}
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedProject(null)}
+                    autoFocus
                     className="font-mono text-xs uppercase tracking-widest text-[var(--color-muted-silver)] hover:text-white cursor-pointer"
                   >
                     [ Close ]

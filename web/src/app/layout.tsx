@@ -24,28 +24,19 @@ const monoFont = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Yantrix — Premium Digital Experiences",
   description: "A world-class digital studio crafting cinematic WebGL experiences, enterprise-grade Next.js platforms, and robust backend architectures.",
-  metadataBase: new URL("https://studio.example.com"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   openGraph: {
     title: "Yantrix — Premium Digital Experiences",
     description: "Crafting cinematic WebGL experiences and enterprise platforms.",
-    url: "https://studio.example.com",
+    url: "/",
     siteName: "Yantrix",
-    images: [
-      {
-        url: "/og-image.jpg", // Placeholder
-        width: 1200,
-        height: 630,
-        alt: "Studio OpenGraph Image",
-      },
-    ],
     locale: "en_US",
     type: "website",
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "Yantrix — Premium Digital Experiences",
     description: "Crafting cinematic WebGL experiences and enterprise platforms.",
-    images: ["/og-image.jpg"],
   },
   robots: {
     index: true,

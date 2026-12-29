@@ -46,6 +46,10 @@ export function ScopeBuilderClient() {
         setError("Please provide both your name and email address.");
         return false;
       }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+        setError("Please enter a valid email address.");
+        return false;
+      }
     }
     setError(null);
     return true;
@@ -78,6 +82,11 @@ export function ScopeBuilderClient() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Pressing Enter on an earlier step moves forward instead of sending a half-filled form
+    if (step < 4) {
+      nextStep();
+      return;
+    }
     if (!validateCurrentStep()) return;
     setLoading(true);
     setError(null);
@@ -203,6 +212,7 @@ export function ScopeBuilderClient() {
               type="text"
               placeholder="e.g. WebGL Experience, Fullstack E-Commerce"
               aria-label="Required Services"
+              maxLength={500}
               className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
               value={formData.services}
               onChange={(e) => {
@@ -254,6 +264,7 @@ export function ScopeBuilderClient() {
               type="text"
               placeholder="e.g. Q4 2026, ASAP"
               aria-label="Target Timeline"
+              maxLength={100}
               className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
               value={formData.timeline}
               onChange={(e) => {
@@ -274,6 +285,8 @@ export function ScopeBuilderClient() {
               type="text"
               placeholder="Name"
               aria-label="Full Name"
+              autoComplete="name"
+              maxLength={100}
               className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl mb-6 focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
               value={formData.name}
               onChange={(e) => {
@@ -285,6 +298,8 @@ export function ScopeBuilderClient() {
               type="email"
               placeholder="Email Address"
               aria-label="Email Address"
+              autoComplete="email"
+              maxLength={254}
               className="w-full bg-transparent border-b border-white/20 pb-4 font-mono text-xl focus:outline-none focus:border-[var(--color-electric-platinum)] transition-colors"
               value={formData.email}
               onChange={(e) => {

@@ -1,4 +1,5 @@
-import express from "express";
+import { PORT, CORS_ORIGINS } from "./config";
+import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import cors from "cors";
 import projectRoutes from "./api/v1/projects/projects.routes";
@@ -7,11 +8,10 @@ import inquiryRoutes from "./api/v1/inquiries/inquiries.routes";
 import authRoutes from "./api/v1/auth/auth.routes";
 
 const app = express();
-const port = process.env.PORT || 4000;
 
 app.use(helmet());
-app.use(cors());
-app.use(express.json());
+app.use(cors({ origin: CORS_ORIGINS }));
+app.use(express.json({ limit: "20kb" }));
 
 app.use("/api/v1/projects", projectRoutes);
 app.use("/api/v1/capabilities", capabilityRoutes);
@@ -22,6 +22,14 @@ app.get("/health", (req, res) => {
   res.status(200).json({ status: "OK" });
 });
 
-app.listen(port, () => {
-  console.log(`API Server running on http://localhost:${port}`);
+// Malformed JSON and other unhandled errors: answer in JSON without a stack trace
+const onError: ErrorRequestHandler = (err, _req, res, _next) => {
+  const status = err.status || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: status >= 500 ? "Internal Server Error" : "Invalid request" });
+};
+app.use(onError);
+
+app.listen(PORT, () => {
+  console.log(`API Server running on http://localhost:${PORT}`);
 });

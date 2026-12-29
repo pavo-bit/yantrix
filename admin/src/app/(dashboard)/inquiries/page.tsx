@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
 import { useEffect, useState } from "react";
 
 type Inquiry = {
@@ -21,10 +22,7 @@ export default function InquiriesPage() {
   useEffect(() => {
     const fetchInquiries = async () => {
       try {
-        const token = localStorage.getItem("admin_token");
-        const res = await fetch("http://localhost:4000/api/v1/inquiries", {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const res = await apiFetch("/api/v1/inquiries");
         
         if (!res.ok) {
           throw new Error("Unauthorized or server error");
@@ -32,8 +30,8 @@ export default function InquiriesPage() {
         
         const data = await res.json();
         setInquiries(data);
-      } catch (err: any) {
-        setError(err.message);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Request failed");
       } finally {
         setLoading(false);
       }

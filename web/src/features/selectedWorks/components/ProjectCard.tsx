@@ -14,7 +14,7 @@ export type Project = {
   slug: string;
   description: string;
   year: number;
-  client: string;
+  client: string | null;
   media: ProjectMedia[];
   categories: Category[];
   technologies: Technology[];
@@ -88,6 +88,7 @@ export function ProjectCard({
             src={imageUrl}
             alt={project.title}
             fill
+            unoptimized={!imageUrl.startsWith("https://images.unsplash.com/")}
             sizes="(min-width: 1024px) 34vw, (min-width: 768px) 40vw, 78vw"
             className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
           />
@@ -99,7 +100,7 @@ export function ProjectCard({
           <div>
             <h3 className="font-editorial text-3xl md:text-4xl font-light text-white">{project.title}</h3>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--color-muted-silver)] mt-1">
-              {project.client} · {project.year} · {project.categories.map((c) => c.name).join(" / ")}
+              {[project.client, project.year, project.categories.map((c) => c.name).join(" / ")].filter(Boolean).join(" · ")}
             </p>
           </div>
           <span aria-hidden className="mt-1 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-all duration-500 group-hover:-rotate-45 group-hover:bg-white group-hover:text-[#05070d]">

@@ -11,7 +11,7 @@ const HeroScene = dynamic(() => import("../../../three/experience/HeroScene").th
 
 export function Hero() {
   return (
-    <section id="hero" className="hero-section relative w-full h-screen overflow-hidden bg-transparent">
+    <section id="hero" className="hero-section relative w-full h-screen supports-[height:100svh]:h-[100svh] overflow-hidden bg-transparent">
       {/* The frame recedes into a rounded panel as the next section rises over it */}
       <div className="hero-frame absolute inset-0 overflow-hidden origin-[50%_35%] will-change-transform">
         {/* 3D WebGL Background */}

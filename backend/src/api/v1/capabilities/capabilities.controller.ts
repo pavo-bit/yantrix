@@ -1,6 +1,15 @@
 import { Request, Response } from "express";
 import { prisma } from "@studio/database";
 
+function parseNode(body: any) {
+  const { label, domain, color = "#cfd6e3", size = 1 } = body ?? {};
+  const n = Number(size);
+  if (typeof label !== "string" || !label.trim() || typeof domain !== "string" || !domain.trim()) return null;
+  if (typeof color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(color)) return null;
+  if (!Number.isInteger(n) || n < 1 || n > 5) return null;
+  return { label: label.trim(), domain: domain.trim(), color, size: n };
+}
+
 export const getCapabilities = async (req: Request, res: Response) => {
   try {
     const nodes = await prisma.capabilityNode.findMany();
@@ -16,12 +25,13 @@ export const getCapabilities = async (req: Request, res: Response) => {
 export const updateNode = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { label, domain, color, size } = req.body;
-    
-    const node = await prisma.capabilityNode.update({
-      where: { id: id as string },
-      data: { label, domain, color, size: parseInt(size) }
-    });
+    const data = parseNode(req.body);
+    if (!data) {
+      res.status(400).json({ error: "Label, domain, a hex colour and a size from 1 to 5 are required" });
+      return;
+    }
+
+    const node = await prisma.capabilityNode.update({ where: { id: id as string }, data });
     res.json(node);
   } catch (error) {
     console.error("Error updating node:", error);
@@ -31,10 +41,12 @@ export const updateNode = async (req: Request, res: Response) => {
 
 export const createNode = async (req: Request, res: Response) => {
   try {
-    const { label, domain, color, size } = req.body;
-    const node = await prisma.capabilityNode.create({
-      data: { label, domain, color, size: parseInt(size) || 1 }
-    });
+    const data = parseNode(req.body);
+    if (!data) {
+      res.status(400).json({ error: "Label, domain, a hex colour and a size from 1 to 5 are required" });
+      return;
+    }
+    const node = await prisma.capabilityNode.create({ data });
     res.json(node);
   } catch (error) {
     console.error("Error creating node:", error);

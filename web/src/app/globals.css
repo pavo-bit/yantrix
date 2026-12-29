@@ -1,57 +1,85 @@
 @import "tailwindcss";
 
 @theme {
-  --color-deep-void: #050505;
-  --color-electric-platinum: #f4f4f5;
-  --color-muted-silver: #a1a1aa;
-  --color-hyper-violet: #7c3aed;
-  --color-electric-cyan: #06b6d4;
+  --color-midnight: #07070A;
+  --color-surface: #0F1014;
+  --color-silvery-white: #EEF0F4;
+  --color-muted: #A9AFB9;
+  --color-silver: #C5CBD3;
+  --color-bright-silver: #F4F6F9;
+  --color-deep-silver: #8F96A1;
+  --color-ink: #0B0C10;
 
-  --font-editorial: "Editorial Display", serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-heading: var(--font-cormorant), Georgia, serif;
+  --font-body: var(--font-montserrat), system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
   :root {
-    --background: var(--color-deep-void);
-    --foreground: var(--color-electric-platinum);
+    --background: #07070A;
+    --surface: #0F1014;
+    --foreground: #EEF0F4;
+    --muted: #A9AFB9;
+    --silver: #C5CBD3;
+  }
+
+  html {
+    background-color: #07070A;
+    color: #EEF0F4;
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #07070A;
+    color: #EEF0F4;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 1rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid #C5CBD3;
+    outline-offset: 2px;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--font-mono);
-  margin: 0;
-  padding: 0;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
+.silver-foil-text {
+  background: linear-gradient(135deg, #F4F6F9 0%, #C5CBD3 52%, #8F96A1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-/* Base resets for Lenis */
-html.lenis, html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
+.silver-foil-btn {
+  background: linear-gradient(135deg, #F4F6F9 0%, #C5CBD3 55%, #8F96A1 100%);
+  color: #0B0C10;
 }
 
-/* Hide scrollbar for Chrome, Safari and Opera */
-::-webkit-scrollbar {
-  display: none;
+.silver-foil-btn:hover {
+  background: linear-gradient(135deg, #F4F6F9 0%, #EEF0F4 60%, #C5CBD3 100%);
 }
 
-/* Hide scrollbar for IE, Edge and Firefox */
-html, body {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

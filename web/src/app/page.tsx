@@ -23,9 +23,12 @@ export default function Home() {
     <main className="min-h-screen">
       <TransitionManager>
         <Hero />
-        <SelectedWorks />
-        <Capabilities />
-        <DiscoveryPortal />
+        {/* One sheet that slides over the pinned hero */}
+        <div className="relative z-10">
+          <SelectedWorks />
+          <Capabilities />
+          <DiscoveryPortal />
+        </div>
       </TransitionManager>
     </main>
   );

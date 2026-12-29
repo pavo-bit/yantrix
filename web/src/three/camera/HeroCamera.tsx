@@ -19,12 +19,8 @@ export function HeroCamera() {
       const targetX = (mouse.x * 0.5);
       const targetY = (mouse.y * 0.5) + (Math.sin(state.clock.elapsedTime * 0.3) * 0.1);
       
-      // The camera pushes in from Z: 10 down to Z: -6 to exit the frustum completely (between 15% and 50% scroll progress)
-      let moveProgress = 0;
-      if (progress > 0.15) {
-        moveProgress = Math.min((progress - 0.15) / 0.35, 1);
-      }
-      const targetZ = THREE.MathUtils.lerp(10, -6, moveProgress);
+      // Camera eases toward the sculpture as the hero is covered
+      const targetZ = THREE.MathUtils.lerp(10, 6, progress);
 
       cameraRef.current.position.x = THREE.MathUtils.lerp(cameraRef.current.position.x, targetX, 0.02);
       cameraRef.current.position.y = THREE.MathUtils.lerp(cameraRef.current.position.y, targetY, 0.02);

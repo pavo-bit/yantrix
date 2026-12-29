@@ -5,6 +5,8 @@ import { usePerformanceStore } from "@/store/usePerformanceStore";
 export function PerformanceDebug() {
   const { activeScenes, qualityTier } = usePerformanceStore();
 
+  if (process.env.NODE_ENV === "production") return null;
+
   return (
     <div className="fixed bottom-4 right-4 z-[9999] pointer-events-none">
       <div className="bg-black/80 backdrop-blur-md border border-white/10 rounded-lg p-4 font-mono text-xs text-white shadow-xl min-w-[200px]">

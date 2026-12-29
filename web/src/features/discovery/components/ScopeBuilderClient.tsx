@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { springs } from "@/components/motion/springs";
 import { API_BASE_URL } from "@/lib/api";
 
 const CAPABILITY_SUGGESTIONS = [
@@ -13,6 +15,7 @@ const CAPABILITY_SUGGESTIONS = [
 
 export function ScopeBuilderClient() {
   const [step, setStep] = useState(1);
+  const [direction, setDirection] = useState(1);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,11 +53,13 @@ export function ScopeBuilderClient() {
 
   const nextStep = () => {
     if (!validateCurrentStep()) return;
+    setDirection(1);
     setStep((s) => Math.min(s + 1, 4));
   };
 
   const prevStep = () => {
     setError(null);
+    setDirection(-1);
     setStep((s) => Math.max(s - 1, 1));
   };
 
@@ -112,7 +117,12 @@ export function ScopeBuilderClient() {
 
   if (success) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-center text-white gap-6">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={springs.soft}
+        className="flex flex-col items-center justify-center h-full text-center text-white gap-6"
+      >
         <h3 className="font-editorial text-5xl">INQUIRY RECEIVED</h3>
         <p className="font-mono text-sm text-[var(--color-muted-silver)] max-w-md">
           We will be in touch shortly to schedule your discovery call.
@@ -124,7 +134,7 @@ export function ScopeBuilderClient() {
         >
           [ Start Another Inquiry ]
         </button>
-      </div>
+      </motion.div>
     );
   }
 
@@ -137,14 +147,30 @@ export function ScopeBuilderClient() {
           <span>{Math.round((step / 4) * 100)}%</span>
         </div>
         <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-[var(--color-electric-cyan)] transition-all duration-500 ease-out"
-            style={{ width: `${(step / 4) * 100}%` }}
+          <motion.div
+            className="silver-fill h-full"
+            initial={false}
+            animate={{ width: `${(step / 4) * 100}%` }}
+            transition={springs.soft}
           />
         </div>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-8">
+        <AnimatePresence mode="wait" initial={false} custom={direction}>
+        <motion.div
+          key={step}
+          custom={direction}
+          variants={{
+            enter: (d: number) => ({ opacity: 0, x: d * 48, filter: "blur(6px)" }),
+            center: { opacity: 1, x: 0, filter: "blur(0px)" },
+            exit: (d: number) => ({ opacity: 0, x: d * -48, filter: "blur(6px)", transition: { duration: 0.18 } }),
+          }}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={springs.snappy}
+        >
         {/* Step 1: Services */}
         {step === 1 && (
           <div>
@@ -269,13 +295,19 @@ export function ScopeBuilderClient() {
           </div>
         )}
 
+        </motion.div>
+        </AnimatePresence>
+
         {error && (
-          <div
+          <motion.div
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: [-10, 8, -5, 0] }}
+            transition={{ duration: 0.4 }}
             role="alert"
             className="font-mono text-xs text-red-400 border border-red-500/30 bg-red-500/10 px-4 py-3 rounded-sm"
           >
             {error}
-          </div>
+          </motion.div>
         )}
 
         {/* Navigation Controls */}

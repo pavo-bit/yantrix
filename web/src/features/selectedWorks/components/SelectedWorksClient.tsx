@@ -2,16 +2,22 @@
 
 import { useRef, useEffect, useState } from "react";
 import Image from "next/image";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { Reveal } from "@/components/motion/Reveal";
+import { springs } from "@/components/motion/springs";
+import { getLenis } from "@/lib/scroll";
 import { Project, ProjectCard } from "./ProjectCard";
 import { initHorizontalScroll } from "../animations/horizontalScroll";
 
 export function SelectedWorksClient({ projects }: { projects: Project[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   useEffect(() => {
-    const cleanup = initHorizontalScroll(containerRef, wrapperRef);
+    const cleanup = initHorizontalScroll(containerRef, wrapperRef, progressRef);
     return () => cleanup?.();
   }, []);
 
@@ -21,37 +27,48 @@ export function SelectedWorksClient({ projects }: { projects: Project[] }) {
       if (e.key === "Escape") setSelectedProject(null);
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    getLenis()?.stop(); // hold the page still behind the dialog
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      getLenis()?.start();
+    };
   }, [selectedProject]);
 
   return (
     <section
       id="selected-works"
       ref={containerRef}
-      className="selected-works-section relative w-full h-screen bg-transparent text-[var(--color-deep-void)] overflow-hidden"
+      className="selected-works-section relative w-full h-screen flex flex-col rounded-t-[2.5rem] border-t border-white/20 bg-[radial-gradient(120%_70%_at_50%_0%,#1b2336_0%,#0a0e19_45%,#05070d_100%)] shadow-[0_-40px_80px_rgba(0,0,0,0.65)] text-[var(--color-electric-platinum)] overflow-hidden"
     >
-      {/* Title */}
-      <div className="selected-works-title absolute top-[5%] left-12 z-20 text-[var(--color-deep-void)]">
-        <h2 className="font-editorial text-5xl md:text-7xl font-light">
-          SELECTED <span className="italic">WORKS</span>
-        </h2>
+      {/* Header */}
+      <div className="relative z-20 px-6 md:px-12 pt-24">
+        <Reveal>
+          <h2 className="font-editorial text-5xl md:text-7xl font-light">
+            SELECTED <span className="italic">WORKS</span>
+          </h2>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <div className="font-mono text-sm uppercase tracking-widest text-[var(--color-muted-silver)]">
+            CMS Driven Gallery
+          </div>
+        </Reveal>
+        <motion.div
+          className="mt-3 h-px w-full origin-left bg-gradient-to-r from-white/40 via-white/15 to-transparent"
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: false }}
+          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+        />
       </div>
-
-      {/* Subtitle & Divider */}
-      <div className="selected-works-subtitle absolute top-[15%] left-12 z-20">
-        <div className="font-mono text-sm uppercase tracking-widest text-[var(--color-deep-void)]/60">
-          CMS Driven Gallery
-        </div>
-      </div>
-      <div className="editorial-divider absolute top-[18%] left-12 z-20 h-px bg-[var(--color-deep-void)]/20 w-full" />
 
       {/* Horizontal Scroll Wrapper */}
-      <div className="h-full flex items-center">
-        <div ref={wrapperRef} className="flex pl-[20vw] pr-[20vw]">
+      <div className="flex-1 min-h-0 flex items-center">
+        <div ref={wrapperRef} className="flex pl-2 pr-2 md:pl-8 md:pr-8">
           {projects.length > 0 ? (
-            projects.map((project) => (
+            projects.map((project, index) => (
               <ProjectCard
                 key={project.id}
+                index={index}
                 project={project}
                 onSelect={setSelectedProject}
               />
@@ -64,17 +81,36 @@ export function SelectedWorksClient({ projects }: { projects: Project[] }) {
         </div>
       </div>
 
-      {/* Project Detail Modal */}
+      <div className="absolute bottom-6 left-6 right-6 md:left-12 md:right-12 flex items-center gap-5 font-mono text-[11px] tracking-[0.2em] text-[var(--color-muted-silver)]">
+        <div className="h-px flex-1 bg-white/15">
+          <div ref={progressRef} className="silver-fill h-full w-full origin-left" style={{ transform: "scaleX(0)" }} />
+        </div>
+        {projects.length > 0 && <span>{String(projects.length).padStart(2, "0")} PROJECTS</span>}
+      </div>
+
+      {/* Project Detail Modal (portalled so it sits above the navbar) */}
+      {typeof document !== "undefined" && createPortal(
+      <AnimatePresence>
       {selectedProject && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-6 md:p-12"
+        <motion.div
+          key="project-dialog"
+          data-lenis-prevent
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-center justify-center p-6 md:p-12"
           onClick={() => setSelectedProject(null)}
           role="dialog"
           aria-modal="true"
           aria-label={selectedProject.title}
         >
-          <div
-            className="relative w-full max-w-4xl bg-[var(--color-deep-void)] text-[var(--color-electric-platinum)] border border-white/15 rounded-sm overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2"
+          <motion.div
+            initial={{ opacity: 0, y: 60, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 30, scale: 0.96 }}
+            transition={springs.soft}
+            className="relative w-full max-w-4xl max-h-full bg-[var(--color-deep-void)] text-[var(--color-electric-platinum)] border border-white/15 rounded-xl overflow-y-auto shadow-2xl grid grid-cols-1 md:grid-cols-2"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative h-72 md:h-auto min-h-[320px] bg-black">
@@ -144,8 +180,11 @@ export function SelectedWorksClient({ projects }: { projects: Project[] }) {
                 )}
               </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
+      )}
+      </AnimatePresence>,
+      document.body
       )}
     </section>
   );

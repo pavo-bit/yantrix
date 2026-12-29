@@ -1,9 +1,12 @@
 "use client";
 
 import { useMemo, useRef, useState, useEffect } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Html, Instances, Instance, Segments, Segment } from "@react-three/drei";
 import * as THREE from "three";
+import { AnimatePresence, motion } from "framer-motion";
+import { springs } from "@/components/motion/springs";
+import { StudioEnvironment } from "@/three/lighting/StudioEnvironment";
 import { WebGLTracker } from "@/components/debug/WebGLTracker";
 
 export type Node = {
@@ -50,19 +53,33 @@ function GraphScene({
   edges,
   selectedNodeId,
   onSelectNode,
+  active,
 }: NodeGraphProps & {
+  active: boolean;
   selectedNodeId: string | null;
   onSelectNode: (id: string) => void;
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const positions = useMemo(() => getSphericalPositions(nodes), [nodes]);
 
-  // Slowly rotate the entire graph
-  useFrame(() => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += 0.002;
-      groupRef.current.rotation.x += 0.001;
-    }
+  const spin = useRef(0.12);
+  const scale = useRef([0.6, 0]); // [value, velocity]
+  // Shrink the sphere on portrait screens so it stays in frame
+  const fit = useThree((st) => Math.max(0.45, Math.min(1, st.size.width / st.size.height)));
+
+  // Rotation has inertia: it eases to a stop while a node is being inspected
+  useFrame((_, delta) => {
+    const group = groupRef.current;
+    if (!group) return;
+    const dt = Math.min(delta, 1 / 30);
+    spin.current = THREE.MathUtils.damp(spin.current, selectedNodeId ? 0 : 0.12, 2.5, dt);
+    group.rotation.y += spin.current * dt;
+    group.rotation.x += spin.current * 0.5 * dt;
+
+    const s = scale.current;
+    s[1] += (50 * (fit * (active ? 1 : 0.6) - s[0]) - 9 * s[1]) * dt;
+    s[0] += s[1] * dt;
+    group.scale.setScalar(s[0]);
   });
 
   if (!nodes || nodes.length === 0) return null;
@@ -70,7 +87,7 @@ function GraphScene({
   return (
     <group ref={groupRef}>
       {/* Optimized Edges: 1 Draw Call */}
-      <Segments lineWidth={0.5} color={0xffffff} transparent={true} opacity={0.15}>
+      <Segments lineWidth={0.5} color={0xaebbd4} transparent={true} opacity={0.22}>
         {edges.map((edge) => {
           const sourcePos = positions[edge.sourceId];
           const targetPos = positions[edge.targetId];
@@ -82,7 +99,7 @@ function GraphScene({
       {/* Optimized Nodes: 1 Draw Call */}
       <Instances limit={nodes.length}>
         <sphereGeometry args={[1, 32, 32]} />
-        <meshStandardMaterial roughness={0.2} metalness={0.8} />
+        <meshPhysicalMaterial roughness={0.22} metalness={1} clearcoat={1} clearcoatRoughness={0.08} />
         {nodes.map((node) => {
           const pos = positions[node.id];
           if (!pos) return null;
@@ -90,8 +107,8 @@ function GraphScene({
             <Instance 
               key={node.id} 
               position={pos} 
-              scale={node.size * 0.2} 
-              color={new THREE.Color(node.color || "#ffffff")} 
+              scale={(node.size * 0.2) / Math.sqrt(fit)} 
+              color={new THREE.Color(node.color || "#ffffff").lerp(new THREE.Color("#cfd6e3"), 0.75)} 
             />
           );
         })}
@@ -159,13 +176,15 @@ export function NodeGraphClient({ nodes, edges }: NodeGraphProps) {
     <div ref={containerRef} className="w-full h-full relative cursor-crosshair">
       <Canvas frameloop={isVisible ? "always" : "demand"} camera={{ position: [0, 0, 15], fov: 45 }}>
         <WebGLTracker sceneName="NodeGraph" showPerf={false} />
-        <ambientLight intensity={0.5} />
-        <pointLight position={[10, 10, 10]} intensity={1} />
+        <ambientLight intensity={0.2} />
+        <directionalLight position={[10, 10, 10]} intensity={1.2} />
+        <StudioEnvironment />
         
         <GraphScene
           nodes={nodes}
           edges={edges}
           selectedNodeId={selectedNodeId}
+          active={isVisible}
           onSelectNode={(id) =>
             setSelectedNodeId((prev) => (prev === id ? null : id))
           }
@@ -179,8 +198,15 @@ export function NodeGraphClient({ nodes, edges }: NodeGraphProps) {
       </Canvas>
 
       {/* Selected Node Inspector */}
+      <AnimatePresence>
       {selectedNode && (
-        <div className="absolute bottom-12 left-12 z-20 max-w-xs bg-black/75 backdrop-blur-md border border-white/15 rounded-sm p-5 text-white">
+        <motion.div
+          key="inspector"
+          initial={{ opacity: 0, x: -40, filter: "blur(6px)" }}
+          animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, x: -24, filter: "blur(6px)" }}
+          transition={springs.snappy}
+          className="absolute bottom-12 left-12 z-20 max-w-xs bg-black/75 backdrop-blur-md border border-white/15 rounded-sm p-5 text-white">
           <div className="flex items-center justify-between gap-4 mb-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--color-electric-cyan)]">
               {selectedNode.domain}
@@ -213,8 +239,9 @@ export function NodeGraphClient({ nodes, edges }: NodeGraphProps) {
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
       
       {/* HUD overlay */}
       <div className="absolute bottom-12 right-12 z-10 font-mono text-[10px] text-[var(--color-electric-platinum)] opacity-50 text-right uppercase tracking-widest">

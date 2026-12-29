@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, JetBrains_Mono } from "next/font/google";
+import { MotionProvider } from "@/components/providers/MotionProvider";
+import { Navbar } from "@/components/layout/Navbar";
 import { LenisProvider } from "@/components/providers/LenisProvider";
 import { PerformanceDebug } from "@/components/debug/PerformanceDebug";
 import "./globals.css";
@@ -20,14 +22,14 @@ const monoFont = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Studio — Premium Digital Experiences",
+  title: "Yantrix — Premium Digital Experiences",
   description: "A world-class digital studio crafting cinematic WebGL experiences, enterprise-grade Next.js platforms, and robust backend architectures.",
   metadataBase: new URL("https://studio.example.com"),
   openGraph: {
-    title: "Studio — Premium Digital Experiences",
+    title: "Yantrix — Premium Digital Experiences",
     description: "Crafting cinematic WebGL experiences and enterprise platforms.",
     url: "https://studio.example.com",
-    siteName: "Studio",
+    siteName: "Yantrix",
     images: [
       {
         url: "/og-image.jpg", // Placeholder
@@ -41,7 +43,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Studio — Premium Digital Experiences",
+    title: "Yantrix — Premium Digital Experiences",
     description: "Crafting cinematic WebGL experiences and enterprise platforms.",
     images: ["/og-image.jpg"],
   },
@@ -66,8 +68,11 @@ export default function RootLayout({
     <html lang="en" className={`${editorialFont.variable} ${monoFont.variable}`}>
       <body>
         <LenisProvider>
-          {children}
-          <PerformanceDebug />
+          <MotionProvider>
+            <Navbar />
+            {children}
+            <PerformanceDebug />
+          </MotionProvider>
         </LenisProvider>
       </body>
     </html>

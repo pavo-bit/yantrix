@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
+import { setLenis } from "@/lib/scroll";
 
 // Register ScrollTrigger since it's commonly used alongside Lenis
 gsap.registerPlugin(ScrollTrigger);
@@ -15,10 +16,12 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
-      smoothWheel: true,
+      smoothWheel: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       wheelMultiplier: 1,
       touchMultiplier: 2,
     });
+
+    setLenis(lenis);
 
     // Keep ScrollTrigger in sync with Lenis
     lenis.on('scroll', ScrollTrigger.update);
@@ -36,6 +39,7 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       gsap.ticker.remove(update);
+      setLenis(null);
       lenis.destroy();
     };
   }, []);

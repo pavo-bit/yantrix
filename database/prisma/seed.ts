@@ -18,6 +18,12 @@ async function main() {
     create: { name: "E-Commerce" },
   });
 
+  const catPortfolio = await prisma.category.upsert({
+    where: { name: "Personal Portfolio" },
+    update: {},
+    create: { name: "Personal Portfolio" },
+  });
+
   const techThree = await prisma.technology.upsert({
     where: { name: "Three.js" },
     update: {},
@@ -28,6 +34,12 @@ async function main() {
     where: { name: "Next.js" },
     update: {},
     create: { name: "Next.js" },
+  });
+
+  const techEditorial = await prisma.technology.upsert({
+    where: { name: "Editorial UI" },
+    update: {},
+    create: { name: "Editorial UI" },
   });
 
   await prisma.project.upsert({
@@ -69,6 +81,34 @@ async function main() {
       media: {
         create: [
           { url: "https://images.unsplash.com/photo-1558769132-cb1fac08b49b?q=80&w=1000&auto=format&fit=crop", type: "IMAGE", order: 1 }
+        ]
+      }
+    },
+  });
+
+  await prisma.project.upsert({
+    where: { slug: "anupam-jena-portfolio" },
+    update: {
+      liveUrl: "https://anupamjena.netlify.app/",
+      published: true,
+      featured: true,
+      order: 3,
+    },
+    create: {
+      title: "Anupam Jena — Portfolio",
+      slug: "anupam-jena-portfolio",
+      description: "Personal academic and engineering portfolio for Anupam Jena (PhD Candidate in Energy, EPFL LAMD) featuring editorial typography, research highlights, publications, and a first-page template preview.",
+      year: 2026,
+      client: "Personal Portfolio",
+      liveUrl: "https://anupamjena.netlify.app/",
+      published: true,
+      featured: true,
+      order: 3,
+      categories: { connect: [{ id: catPortfolio.id }] },
+      technologies: { connect: [{ id: techEditorial.id }] },
+      media: {
+        create: [
+          { url: "https://anupamjena.netlify.app/assets/portrait.jpg", type: "IMAGE", order: 1 }
         ]
       }
     },

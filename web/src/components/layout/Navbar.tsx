@@ -1,116 +1,121 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { springs } from "@/components/motion/springs";
-import { scrollToSection, sectionAnchor } from "@/lib/scroll";
+import { Pause, Play, Menu, X } from "lucide-react";
+import { useMotion } from "@/features/card/MotionContext";
 
-const ITEMS = [
-  { id: "hero", label: "Home" },
-  { id: "selected-works", label: "Selected Works" },
-  { id: "capabilities", label: "Capabilities" },
-  { id: "discovery", label: "Discovery" },
+const NAV_LINKS = [
+  { href: "#services", label: "Services" },
+  { href: "#erp", label: "ERP" },
+  { href: "#work", label: "Work" },
+  { href: "#process", label: "Process" },
+  { href: "#contact", label: "Contact" },
 ];
 
 export function Navbar() {
-  const [active, setActive] = useState("hero");
-  const [hidden, setHidden] = useState(false);
-  const [open, setOpen] = useState(false);
-  const lastY = useRef(0);
+  const { paused, togglePaused, selectServiceForEnquiry } = useMotion();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - lastY.current) > 6) {
-        setHidden(y > lastY.current && y > 120);
-        lastY.current = y;
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        menuBtnRef.current?.focus();
       }
-      let current = "hero";
-      for (const { id } of ITEMS.slice(1)) {
-        const el = sectionAnchor(id);
-        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.5) current = id;
-      }
-      setActive(current);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const go = (id: string) => {
-    setOpen(false);
-    scrollToSection(id);
-  };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   return (
-    <motion.nav
-      aria-label="Primary"
-      className="fixed top-4 inset-x-4 md:inset-x-8 z-40"
-      initial={{ y: -96, opacity: 0 }}
-      animate={{ y: hidden && !open ? -96 : 0, opacity: hidden && !open ? 0 : 1 }}
-      transition={springs.soft}
-      onFocusCapture={() => setHidden(false)}
-    >
-      <div className="silver-glass mx-auto max-w-6xl flex items-center justify-between rounded-full px-6 py-2.5">
-        <button type="button" onClick={() => go("hero")} className="silver-text font-editorial text-2xl tracking-[0.2em] cursor-pointer">
-          YANTRIX
-        </button>
+    <header className="fixed top-4 inset-x-4 md:inset-x-8 z-40">
+      <nav
+        aria-label="Primary navigation"
+        className="glass-nav mx-auto max-w-6xl rounded-full px-5 md:px-6 h-16 flex items-center justify-between gap-4"
+      >
+        <a
+          href="#hero"
+          className="font-display text-2xl font-medium tracking-wide text-[#F1F4F8] whitespace-nowrap"
+        >
+          Yantrix
+        </a>
 
-        <ul className="hidden md:flex items-center gap-1">
-          {ITEMS.map(({ id, label }) => (
-            <li key={id}>
-              <button
-                type="button"
-                onClick={() => go(id)}
-                aria-current={active === id ? "true" : undefined}
-                className={`relative px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] cursor-pointer transition-colors duration-300 ${
-                  active === id ? "text-[#05070d]" : "text-[var(--color-muted-silver)] hover:text-white"
-                }`}
+        <ul className="hidden lg:flex items-center gap-6">
+          {NAV_LINKS.map((item) => (
+            <li key={item.href}>
+              <a
+                href={item.href}
+                className="text-[15px] font-medium text-[#A3ACBB] hover:text-[#F1F4F8] transition-colors py-2"
               >
-                {active === id && (
-                  <motion.span layoutId="nav-pill" transition={springs.snappy} className="silver-fill absolute inset-0 rounded-full" />
-                )}
-                <span className="relative">{label}</span>
-              </button>
+                {item.label}
+              </a>
             </li>
           ))}
         </ul>
 
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-label="Menu"
-          onClick={() => setOpen((o) => !o)}
-          className="md:hidden flex h-9 w-9 flex-col items-center justify-center gap-1.5 cursor-pointer"
-        >
-          <motion.span className="h-px w-5 bg-white" animate={open ? { rotate: 45, y: 3.5 } : { rotate: 0, y: 0 }} transition={springs.snappy} />
-          <motion.span className="h-px w-5 bg-white" animate={open ? { rotate: -45, y: -3.5 } : { rotate: 0, y: 0 }} transition={springs.snappy} />
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.ul
-            className="silver-glass md:hidden mt-2 rounded-3xl p-3 origin-top"
-            initial={{ opacity: 0, scale: 0.96, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -8 }}
-            transition={springs.snappy}
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={togglePaused}
+            aria-pressed={paused}
+            aria-label={paused ? "Resume motion" : "Pause motion"}
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full border border-[#D6DEEC]/25 text-[14px] text-[#A3ACBB] hover:text-[#F1F4F8] hover:border-[#D6DEEC]/60 transition-colors cursor-pointer"
           >
-            {ITEMS.map(({ id, label }, i) => (
-              <motion.li key={id} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ ...springs.snappy, delay: i * 0.05 }}>
-                <button
-                  type="button"
-                  onClick={() => go(id)}
-                  className={`w-full text-left px-4 py-3 font-mono text-xs uppercase tracking-[0.2em] ${active === id ? "text-white" : "text-[var(--color-muted-silver)]"}`}
-                >
-                  {label}
-                </button>
-              </motion.li>
-            ))}
-          </motion.ul>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+            {paused ? <Play className="w-4 h-4" aria-hidden /> : <Pause className="w-4 h-4" aria-hidden />}
+            <span className="hidden sm:inline">{paused ? "Resume motion" : "Pause motion"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => selectServiceForEnquiry("Not sure")}
+            className="hidden md:inline-flex btn-primary cursor-pointer"
+          >
+            Free consultation
+          </button>
+
+          <button
+            ref={menuBtnRef}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuOpen((o) => !o)}
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#D6DEEC]/25 text-[#F1F4F8] cursor-pointer"
+          >
+            {menuOpen ? <X className="w-5 h-5" aria-hidden /> : <Menu className="w-5 h-5" aria-hidden />}
+          </button>
+        </div>
+      </nav>
+
+      {menuOpen && (
+        <div
+          id="mobile-nav-menu"
+          className="glass-nav lg:hidden mt-2 mx-auto max-w-6xl rounded-3xl p-4 flex flex-col gap-1"
+        >
+          {NAV_LINKS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={() => setMenuOpen(false)}
+              className="min-h-[44px] flex items-center px-4 rounded-xl text-[16px] font-medium text-[#F1F4F8] hover:bg-white/5"
+            >
+              {item.label}
+            </a>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              selectServiceForEnquiry("Not sure");
+            }}
+            className="btn-primary mt-2 w-full cursor-pointer"
+          >
+            Free consultation
+          </button>
+        </div>
+      )}
+    </header>
   );
 }

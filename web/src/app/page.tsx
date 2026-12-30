@@ -1,35 +1,25 @@
-import { Hero } from "@/features/hero/components/Hero";
-import dynamic from "next/dynamic";
-
-const SelectedWorks = dynamic(
-  () => import("@/features/selectedWorks/components/SelectedWorks").then(mod => mod.SelectedWorks),
-  { ssr: true }
-);
-
-const Capabilities = dynamic(
-  () => import("@/features/capabilities/components/Capabilities").then(mod => mod.Capabilities),
-  { ssr: true }
-);
-
-const DiscoveryPortal = dynamic(
-  () => import("@/features/discovery/components/DiscoveryPortal").then(mod => mod.DiscoveryPortal),
-  { ssr: true }
-);
-
-import { TransitionManager } from "@/components/layout/TransitionManager";
+import { CardJourney } from "@/features/card/CardJourney";
+import { HeroSection } from "@/features/sections/HeroSection";
+import { ServicesSection } from "@/features/sections/ServicesSection";
+import { ErpSection } from "@/features/sections/ErpSection";
+import { WorkSection } from "@/features/sections/WorkSection";
+import { ProcessSection } from "@/features/sections/ProcessSection";
+import { AboutSection } from "@/features/sections/AboutSection";
+import { FaqSection } from "@/features/sections/FaqSection";
+import { ContactSection } from "@/features/sections/ContactSection";
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
-      <TransitionManager>
-        <Hero />
-        {/* One sheet that slides over the pinned hero */}
-        <div className="relative z-10">
-          <SelectedWorks />
-          <Capabilities />
-          <DiscoveryPortal />
-        </div>
-      </TransitionManager>
+    <main id="main-content" className="relative min-h-screen">
+      <CardJourney />
+      <HeroSection />
+      <ServicesSection />
+      <ErpSection />
+      <WorkSection />
+      <ProcessSection />
+      <AboutSection />
+      <FaqSection />
+      <ContactSection />
     </main>
   );
 }

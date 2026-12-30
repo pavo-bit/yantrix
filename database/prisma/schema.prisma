@@ -79,10 +79,13 @@ model CapabilityEdge {
 model Inquiry {
   id        String   @id @default(cuid())
   name      String
-  email     String
-  budget    String
+  phone     String   @default("")
+  email     String?
+  company   String?
+  budget    String   @default("Not sure")
   services  String   // JSON string or comma separated for SQLite ease
-  timeline  String
+  timeline  String   @default("Flexible")
+  message   String?
   status    String   @default("PENDING") // PENDING, ACCEPTED, REJECTED
   
   createdAt DateTime @default(now())

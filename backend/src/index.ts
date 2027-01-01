@@ -1,4 +1,4 @@
-import { PORT, CORS_ORIGINS } from "./config";
+import { PORT, CORS_ORIGINS, TRUST_PROXY } from "./config";
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -9,8 +9,9 @@ import authRoutes from "./api/v1/auth/auth.routes";
 
 const app = express();
 
+app.set("trust proxy", TRUST_PROXY);
 app.use(helmet());
-app.use(cors({ origin: CORS_ORIGINS }));
+app.use(cors({ origin: CORS_ORIGINS, credentials: true }));
 app.use(express.json({ limit: "20kb" }));
 
 app.use("/api/v1/projects", projectRoutes);

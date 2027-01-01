@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { FloatingCard } from "@/features/card/FloatingCard";
+import { SectionReveal } from "@/features/card/SectionReveal";
 import { useMotion } from "@/features/card/MotionContext";
 
 const STOPS = [
@@ -38,18 +39,20 @@ export function ProcessSection() {
   const current = STOPS[active];
 
   return (
-    <section id="process" className="py-20 md:py-24 px-4 md:px-8 border-t border-[#D6DEEC]/10">
-      <div className="mx-auto max-w-6xl space-y-10">
-        <div className="max-w-2xl space-y-3" data-card-slot="process">
-          <p className="text-[14px] font-medium uppercase tracking-[0.14em] text-[#A3ACBB]">
-            Process
-          </p>
-          <h2 className="section-heading">
-            From first call to long-term support.
-          </h2>
-        </div>
+    <section id="process" className="py-16 lg:py-28 px-4 md:px-8 border-t border-[#D6DEEC]/10">
+      <div className="mx-auto max-w-6xl space-y-12">
+        <SectionReveal>
+          <div className="max-w-2xl space-y-3">
+            <p className="label-text font-medium uppercase tracking-[0.14em] text-[#A3ACBB]">
+              Process
+            </p>
+            <h2 className="section-heading">
+              From first call to long-term support.
+            </h2>
+          </div>
+        </SectionReveal>
 
-        {/* Interactive rail stops */}
+        {/* Interactive rail stops (250ms tab transition) */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3" role="tablist" aria-label="Project stages">
           {STOPS.map((stop, idx) => {
             const isSelected = active === idx;
@@ -60,45 +63,45 @@ export function ProcessSection() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActive(idx)}
-                className={`min-h-[48px] px-4 py-3 rounded-2xl border text-left transition-colors cursor-pointer ${
+                className={`min-h-[48px] px-4 py-3 rounded-2xl border text-left transition-colors duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)] cursor-pointer ${
                   isSelected
                     ? "border-[#D6DEEC] bg-[#D6DEEC] text-[#05070D]"
                     : "border-[#D6DEEC]/20 bg-[#0B0F1A] text-[#F1F4F8] hover:border-[#D6DEEC]/50"
                 }`}
               >
-                <span className={`block text-[14px] ${isSelected ? "text-[#05070D]/70" : "text-[#A3ACBB]"}`}>
+                <span className={`block label-text ${isSelected ? "text-[#05070D]/70" : "text-[#A3ACBB]"}`}>
                   {stop.step}
                 </span>
-                <span className="font-display text-2xl font-medium">{stop.title}</span>
+                <span className="card-heading">{stop.title}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Gliding face card */}
-        <FloatingCard enableShader>
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-            <div className="md:col-span-8 space-y-3">
-              <p className="text-[14px] text-[#A3ACBB]">
-                Stage {current.step} · {current.title}
-              </p>
-              <h3 className="font-display text-3xl md:text-4xl font-medium text-[#F1F4F8]">
-                {current.summary}
-              </h3>
-              <p className="text-[16px] text-[#D6DEEC]">{current.deliverable}</p>
+        {/* Quiet card entrance */}
+        <SectionReveal>
+          <FloatingCard>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div className="md:col-span-8 space-y-3">
+                <p className="label-text text-[#A3ACBB]">
+                  Stage {current.step} · {current.title}
+                </p>
+                <h3 className="card-heading">{current.summary}</h3>
+                <p className="body-text text-[#D6DEEC]">{current.deliverable}</p>
+              </div>
+              <div className="md:col-span-4 flex md:justify-end">
+                <button
+                  type="button"
+                  onClick={() => selectServiceForEnquiry("Not sure")}
+                  className="btn-primary cursor-pointer"
+                >
+                  <span>Start stage 01</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden />
+                </button>
+              </div>
             </div>
-            <div className="md:col-span-4 flex md:justify-end">
-              <button
-                type="button"
-                onClick={() => selectServiceForEnquiry("Not sure")}
-                className="btn-primary cursor-pointer"
-              >
-                <span>Start stage 01</span>
-                <ArrowRight className="w-4 h-4" aria-hidden />
-              </button>
-            </div>
-          </div>
-        </FloatingCard>
+          </FloatingCard>
+        </SectionReveal>
       </div>
     </section>
   );

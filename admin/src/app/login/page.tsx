@@ -20,16 +20,13 @@ export default function LoginPage() {
       const res = await fetch(`${API_URL}/api/v1/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ email, password })
       });
 
       const data = await res.json();
 
       if (res.ok) {
-        // Store JWT token securely (for this MVP, localStorage is used. HTTP-Only cookies are better for prod).
-        localStorage.setItem("admin_token", data.token);
-        
-        // Next.js client-side redirect to dashboard
         router.push("/");
       } else {
         setError(data.error || "Login failed");

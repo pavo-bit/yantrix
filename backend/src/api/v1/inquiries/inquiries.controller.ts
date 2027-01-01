@@ -1,12 +1,44 @@
 import { Request, Response } from "express";
 import { prisma } from "@studio/database";
+import { INQUIRY_RETENTION_DAYS, LEAD_WEBHOOK_URL } from "../../../config";
 
 const REQUIRED_LIMITS = { name: 100, phone: 24, services: 500 } as const;
 const OPTIONAL_LIMITS = { email: 254, company: 120, budget: 40, timeline: 100, message: 1500 } as const;
 
+async function sendLeadAlert(inquiry: {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  company: string | null;
+  services: string;
+  budget: string;
+  message: string | null;
+}) {
+  console.log(
+    `[LEAD ALERT] ${inquiry.name} (${inquiry.phone}) requested ${inquiry.services} | Budget: ${inquiry.budget}` +
+      (inquiry.company ? ` | Company: ${inquiry.company}` : "")
+  );
+
+  if (!LEAD_WEBHOOK_URL) return;
+
+  try {
+    await fetch(LEAD_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: `New Yantrix Lead: ${inquiry.name} (${inquiry.phone}) — ${inquiry.services} (${inquiry.budget})`,
+        inquiry,
+      }),
+      signal: AbortSignal.timeout(4000),
+    });
+  } catch (err) {
+    console.error("Lead webhook alert failed:", err);
+  }
+}
+
 export const createInquiry = async (req: Request, res: Response) => {
   try {
-    // Hidden spam trap: bots that fill the honeypot field get silently accepted without saving
     if (typeof req.body?.website === "string" && req.body.website.trim().length > 0) {
       res.status(201).json({ id: "accepted" });
       return;
@@ -72,10 +104,7 @@ export const createInquiry = async (req: Request, res: Response) => {
       },
     });
 
-    console.log(`New inquiry received: ${inquiry.id} (${inquiry.services})`);
-    if (inquiry.email) {
-      console.log(`Acknowledgement queued for: ${inquiry.email}`);
-    }
+    void sendLeadAlert(inquiry);
 
     res.status(201).json({ id: inquiry.id });
   } catch (error) {
@@ -86,6 +115,12 @@ export const createInquiry = async (req: Request, res: Response) => {
 
 export const getInquiries = async (_req: Request, res: Response) => {
   try {
+    // Enforce inquiry retention policy
+    const cutoff = new Date(Date.now() - INQUIRY_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+    await prisma.inquiry.deleteMany({
+      where: { createdAt: { lt: cutoff } },
+    });
+
     const inquiries = await prisma.inquiry.findMany({
       orderBy: { createdAt: "desc" },
     });

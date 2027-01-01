@@ -15,14 +15,14 @@ type FloatingCardProps = {
 
 /**
  * Three nested motion layers:
- * 1. Travel / placement (outer)
- * 2. Levitation (middle CSS 6s, 2s staggered offsets)
- * 3. Pointer tilt (inner, max 8deg, fixed 1/120s spring)
+ * 1. Outer container
+ * 2. Levitation (hero & service cards only, 6px over 6s)
+ * 3. Pointer tilt (mouse only, 5deg max, fixed 1/120s spring)
  */
 export function FloatingCard({
   children,
   className = "",
-  levitateIndex = 0,
+  levitateIndex,
   enableShader = false,
   onClick,
 }: FloatingCardProps) {
@@ -32,6 +32,7 @@ export function FloatingCard({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const shaderRef = useRef<CardShaderRenderer | null>(null);
   const [shaderFailed, setShaderFailed] = useState(false);
+  const [nearViewport, setNearViewport] = useState(false);
   const [swept, setSwept] = useState(false);
 
   const springX = useRef({ x: 0, v: 0 });
@@ -40,9 +41,19 @@ export function FloatingCard({
   const rafRef = useRef<number | null>(null);
   const lastTimeRef = useRef(0);
 
-  const useWebGL = enableShader && tier === "A" && !shaderFailed;
+  // Create WebGL only near the screen; CSS cards on phones, Save-Data, or context loss
+  useEffect(() => {
+    if (!enableShader || !outerRef.current) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setNearViewport(entry.isIntersecting),
+      { rootMargin: "200px" }
+    );
+    obs.observe(outerRef.current);
+    return () => obs.disconnect();
+  }, [enableShader]);
 
-  // Defer WebGL shader until after first paint; CSS card shows immediately
+  const useWebGL = enableShader && nearViewport && tier === "A" && !shaderFailed;
+
   useEffect(() => {
     if (!useWebGL || !canvasRef.current || !outerRef.current) return;
     let cancelled = false;
@@ -135,10 +146,10 @@ export function FloatingCard({
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
-    // Maximum 8 degrees
+    // Maximum 5 degrees
     targetRef.current = {
-      x: (0.5 - py) * 16,
-      y: (px - 0.5) * 16,
+      x: (0.5 - py) * 10,
+      y: (px - 0.5) * 10,
     };
     startTiltLoop();
   };
@@ -148,7 +159,8 @@ export function FloatingCard({
     startTiltLoop();
   };
 
-  const levitateClass = paused || tier === "C" ? "" : `levitate-${levitateIndex}`;
+  const levitateClass =
+    levitateIndex !== undefined && !paused && tier !== "C" ? `levitate-${levitateIndex}` : "";
 
   return (
     <div
@@ -158,18 +170,16 @@ export function FloatingCard({
       onClick={onClick}
       className={`relative ${className}`}
     >
-      {/* Contact shadow (separate element below card) */}
+      {/* Contact shadow */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-5 left-6 right-6 h-8 rounded-full bg-black/75 blur-xl opacity-75"
+        className="pointer-events-none absolute -bottom-4 left-6 right-6 h-8 rounded-full bg-black/75 blur-xl opacity-75"
       />
 
-      {/* Middle layer: Levitation */}
       <div className={levitateClass}>
-        {/* Inner layer: Pointer tilt */}
         <div
           ref={tiltRef}
-          className="yantrix-card-surface relative overflow-hidden p-[14px] transition-transform duration-150 active:scale-[0.98]"
+          className="yantrix-card-surface relative overflow-hidden p-[16px] transition-transform duration-150 ease-[cubic-bezier(0.2,0.8,0.2,1)] active:scale-[0.98]"
         >
           {useWebGL && (
             <canvas
@@ -186,8 +196,7 @@ export function FloatingCard({
             />
           )}
 
-          {/* Inset silver hairline frame 14px inside edge + real HTML content */}
-          <div className="yantrix-card-inset relative z-10 p-6 md:p-7">
+          <div className="yantrix-card-inset relative z-10 p-6">
             {children}
           </div>
         </div>

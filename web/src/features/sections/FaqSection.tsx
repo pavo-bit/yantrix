@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ArrowRight } from "lucide-react";
 import { FloatingCard } from "@/features/card/FloatingCard";
+import { SectionReveal } from "@/features/card/SectionReveal";
 
 const FAQS = [
   {
@@ -31,59 +32,56 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="py-20 md:py-24 px-4 md:px-8 border-t border-[#D6DEEC]/10">
+    <section id="faq" className="py-16 lg:py-28 px-4 md:px-8 border-t border-[#D6DEEC]/10">
       <div className="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-4 space-y-5" data-card-slot="faq">
-          <p className="text-[14px] font-medium uppercase tracking-[0.14em] text-[#A3ACBB]">
+        <SectionReveal className="lg:col-span-4 space-y-5">
+          <p className="label-text font-medium uppercase tracking-[0.14em] text-[#A3ACBB]">
             FAQ
           </p>
           <h2 className="section-heading">Common questions.</h2>
           <FloatingCard>
             <div className="space-y-3">
-              <p className="text-[16px] text-[#A3ACBB]">
+              <p className="body-text text-[#A3ACBB]">
                 Have a specific question about your workflow or budget?
               </p>
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2 min-h-[44px] text-[15px] font-medium text-[#D6DEEC] hover:text-[#F1F4F8]"
+                className="inline-flex items-center gap-2 min-h-[44px] body-text font-medium text-[#D6DEEC] hover:text-[#F1F4F8]"
               >
                 <span>Ask us directly</span>
                 <ArrowRight className="w-4 h-4" aria-hidden />
               </a>
             </div>
           </FloatingCard>
-        </div>
+        </SectionReveal>
 
         <div className="lg:col-span-8 space-y-3">
           {FAQS.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
-              <div
-                key={item.q}
-                className="yantrix-card-surface overflow-hidden"
-              >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenIndex(isOpen ? null : idx)}
-                  className="w-full min-h-[56px] px-6 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
-                >
-                  <span className="font-display text-2xl font-medium text-[#F1F4F8]">
-                    {item.q}
-                  </span>
-                  <ChevronDown
-                    className={`w-5 h-5 text-[#D6DEEC] shrink-0 transition-transform duration-200 ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
-                    aria-hidden
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-6 pb-5 text-[16px] text-[#A3ACBB] leading-relaxed border-t border-[#D6DEEC]/10 pt-3">
-                    {item.a}
-                  </div>
-                )}
-              </div>
+              <SectionReveal key={item.q} delayMs={idx * 60}>
+                <div className="yantrix-card-surface overflow-hidden">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                    className="w-full min-h-[56px] px-6 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
+                  >
+                    <span className="card-heading">{item.q}</span>
+                    <ChevronDown
+                      className={`w-5 h-5 text-[#D6DEEC] shrink-0 transition-transform duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                      aria-hidden
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-6 pb-5 body-text text-[#A3ACBB] border-t border-[#D6DEEC]/10 pt-3">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              </SectionReveal>
             );
           })}
         </div>

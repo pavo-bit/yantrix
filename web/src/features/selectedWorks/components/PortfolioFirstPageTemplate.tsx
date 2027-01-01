@@ -62,7 +62,7 @@ export function PortfolioFirstPageTemplate({
         {/* Portrait Frame */}
         <div className="col-span-5 h-full max-h-[210px] md:max-h-[260px] relative rounded-sm overflow-hidden border border-[#0F3D2E]/20 bg-[#E6E2D8]">
           <Image
-            src="https://anupamjena.netlify.app/assets/portrait.jpg"
+            src="/projects/anupam-portrait.jpg"
             alt="Portrait of Anupam Jena"
             fill
             sizes="(min-width: 768px) 220px, 140px"

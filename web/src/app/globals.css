@@ -18,6 +18,7 @@
     --silver: #D6DEEC;
     --text: #F1F4F8;
     --muted: #A3ACBB;
+    --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   html {
@@ -43,6 +44,7 @@
   }
 }
 
+/* Five-size type scale: display, h2, h3, body (16px), label (14px) */
 .display-heading {
   font-family: var(--font-display);
   font-weight: 500;
@@ -55,13 +57,33 @@
 .section-heading {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(2.125rem, 4.2vw, 3.75rem);
+  font-size: clamp(2rem, 4vw, 3.25rem);
   line-height: 1.08;
   letter-spacing: -0.015em;
   color: var(--text);
 }
 
-/* Primary & Secondary 48px Controls */
+.card-heading {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.625rem;
+  line-height: 1.18;
+  color: var(--text);
+}
+
+.body-text {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.label-text {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* Primary & Secondary 48px Controls (150ms hover/press) */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -73,9 +95,9 @@
   background-color: var(--silver);
   color: var(--bg);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 1rem;
   font-weight: 500;
-  transition: transform 180ms ease, background-color 180ms ease;
+  transition: transform 150ms var(--ease-standard), background-color 150ms var(--ease-standard);
 }
 .btn-primary:hover {
   background-color: #F1F4F8;
@@ -96,9 +118,9 @@
   background-color: rgba(11, 15, 26, 0.65);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 1rem;
   font-weight: 500;
-  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+  transition: transform 150ms var(--ease-standard), border-color 150ms var(--ease-standard), background-color 150ms var(--ease-standard);
 }
 .btn-secondary:hover {
   border-color: var(--silver);
@@ -108,7 +130,7 @@
   transform: scale(0.98);
 }
 
-/* Card CSS Material (Tier B/C + SSR base before WebGL shader mounts) */
+/* Card CSS Material (Tier B/C + fallback) */
 .yantrix-card-surface {
   border-radius: 26px;
   background:
@@ -126,19 +148,19 @@
 }
 
 .glass-nav {
-  background: rgba(5, 7, 13, 0.82);
+  background: rgba(5, 7, 13, 0.84);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(214, 222, 236, 0.18);
 }
 
-/* Levitation: 8px up & down over 6s, <1deg rotation, 2s staggered offsets */
+/* Levitation: 6px over 6s (hero and service cards only) */
 @keyframes card-levitate {
   0%, 100% {
-    transform: translate3d(0, 0px, 0) rotate(-0.35deg);
+    transform: translate3d(0, 0px, 0) rotate(-0.3deg);
   }
   50% {
-    transform: translate3d(0, -8px, 0) rotate(0.4deg);
+    transform: translate3d(0, -6px, 0) rotate(0.35deg);
   }
 }
 
@@ -159,7 +181,7 @@
     opacity: 0;
   }
   30% {
-    opacity: 0.28;
+    opacity: 0.25;
   }
   100% {
     transform: translateX(220%) skewX(-18deg);
@@ -168,7 +190,7 @@
 }
 
 .touch-sweep {
-  animation: card-sweep 1.2s ease-out 1;
+  animation: card-sweep 1.2s var(--ease-standard) 1;
 }
 
 /* Pause motion & Reduced motion overrides */

@@ -1,30 +1,38 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { CommandPalette } from "@/components/layout/CommandPalette";
-
-const emptySubscribe = () => () => {};
+import { API_URL } from "@/lib/api";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const isAuthenticated = useSyncExternalStore(
-    emptySubscribe,
-    () => Boolean(localStorage.getItem("admin_token")),
-    () => false
-  );
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/login");
-    }
-  }, [isAuthenticated, router, pathname]);
+    let active = true;
+    fetch(`${API_URL}/api/v1/auth/me`, { credentials: "include", cache: "no-store" })
+      .then((res) => {
+        if (!active) return;
+        if (res.ok) {
+          setIsAuthenticated(true);
+        } else {
+          router.push("/login");
+        }
+      })
+      .catch(() => {
+        if (active) router.push("/login");
+      });
+    return () => {
+      active = false;
+    };
+  }, [router, pathname]);
 
   if (!isAuthenticated) {
-    return <div className="min-h-screen bg-[#050505]" />; // Loading skeleton
+    return <div className="min-h-screen bg-[#050505]" />;
   }
 
   return (

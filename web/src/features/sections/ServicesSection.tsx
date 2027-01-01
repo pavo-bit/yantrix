@@ -2,6 +2,7 @@
 
 import { ArrowRight, Layers, Globe, Code2 } from "lucide-react";
 import { FloatingCard } from "@/features/card/FloatingCard";
+import { SectionReveal } from "@/features/card/SectionReveal";
 import { useMotion, type ServiceChoice } from "@/features/card/MotionContext";
 
 const SERVICES: {
@@ -50,14 +51,16 @@ export function ServicesSection() {
   const { selectServiceForEnquiry } = useMotion();
 
   return (
-    <section id="services" className="py-20 md:py-24 px-4 md:px-8 border-t border-[#D6DEEC]/10">
-      <div className="mx-auto max-w-6xl space-y-10">
-        <div className="max-w-2xl space-y-3" data-card-slot="services">
-          <p className="text-[14px] font-medium uppercase tracking-[0.14em] text-[#A3ACBB]">
-            Services
-          </p>
-          <h2 className="section-heading">Three ways we help.</h2>
-        </div>
+    <section id="services" className="py-16 lg:py-28 px-4 md:px-8 border-t border-[#D6DEEC]/10">
+      <div className="mx-auto max-w-6xl space-y-12">
+        <SectionReveal className="max-w-2xl space-y-4">
+          <div data-card-slot="services">
+            <p className="label-text font-medium uppercase tracking-[0.14em] text-[#A3ACBB]">
+              Services
+            </p>
+            <h2 className="section-heading mt-2">Three ways we help.</h2>
+          </div>
+        </SectionReveal>
 
         {/* Sticky stack on phones (<768px), 3-card grid on desktop */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -69,7 +72,8 @@ export function ServicesSection() {
                 className="sticky top-24 md:static"
                 style={{ zIndex: idx + 1 }}
               >
-                <FloatingCard levitateIndex={(idx % 3) as 0 | 1 | 2} enableShader={idx === 1}>
+                <SectionReveal delayMs={idx * 60}>
+                  <FloatingCard levitateIndex={(idx % 3) as 0 | 1 | 2} enableShader>
                   <div className="flex flex-col justify-between gap-6 min-h-[300px]">
                     <div className="space-y-4">
                       <div className="flex items-center justify-between text-[14px] text-[#A3ACBB]">
@@ -113,7 +117,8 @@ export function ServicesSection() {
                       </a>
                     </div>
                   </div>
-                </FloatingCard>
+                  </FloatingCard>
+                </SectionReveal>
               </div>
             );
           })}

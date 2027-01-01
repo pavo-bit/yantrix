@@ -2,6 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { FloatingCard } from "@/features/card/FloatingCard";
+import { SectionReveal } from "@/features/card/SectionReveal";
 import { useMotion } from "@/features/card/MotionContext";
 
 const ERP_LAYERS = [
@@ -31,46 +32,44 @@ export function ErpSection() {
   const { selectServiceForEnquiry } = useMotion();
 
   return (
-    <section id="erp" className="py-20 md:py-24 px-4 md:px-8 border-t border-[#D6DEEC]/10">
+    <section id="erp" className="py-16 lg:py-28 px-4 md:px-8 border-t border-[#D6DEEC]/10">
       <div className="mx-auto max-w-6xl space-y-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6" data-card-slot="erp">
-          <div className="max-w-2xl space-y-3">
-            <p className="text-[14px] font-medium uppercase tracking-[0.14em] text-[#A3ACBB]">
-              ERP Systems
-            </p>
-            <h2 className="section-heading">
-              One system instead of five spreadsheets.
-            </h2>
-          </div>
+        <SectionReveal>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6" data-card-slot="erp">
+            <div className="max-w-2xl space-y-3">
+              <p className="label-text font-medium uppercase tracking-[0.14em] text-[#A3ACBB]">
+                ERP Systems
+              </p>
+              <h2 className="section-heading">
+                One system instead of five spreadsheets.
+              </h2>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => selectServiceForEnquiry("ERP")}
-            className="btn-primary self-start md:self-auto cursor-pointer"
-          >
-            <span>Request an ERP walkthrough</span>
-            <ArrowRight className="w-4 h-4" aria-hidden />
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => selectServiceForEnquiry("ERP")}
+              className="btn-primary self-start md:self-auto cursor-pointer"
+            >
+              <span>Request an ERP walkthrough</span>
+              <ArrowRight className="w-4 h-4" aria-hidden />
+            </button>
+          </div>
+        </SectionReveal>
 
         {/* Four layered modules, 24px depth offset on desktop */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
           {ERP_LAYERS.map((layer, idx) => (
-            <div
-              key={layer.step}
-              className="lg:transition-transform"
-              style={{ marginTop: `${idx * 24}px` }}
-            >
-              <FloatingCard levitateIndex={(idx % 3) as 0 | 1 | 2}>
-                <div className="space-y-3">
-                  <p className="text-[14px] text-[#A3ACBB]">{layer.step}</p>
-                  <h3 className="font-display text-2xl font-medium text-[#F1F4F8]">
-                    {layer.title}
-                  </h3>
-                  <p className="text-[16px] text-[#A3ACBB]">{layer.detail}</p>
-                </div>
-              </FloatingCard>
-            </div>
+            <SectionReveal key={layer.step} delayMs={idx * 60}>
+              <div style={{ marginTop: `${idx * 24}px` }}>
+                <FloatingCard>
+                  <div className="space-y-3">
+                    <p className="label-text text-[#A3ACBB]">{layer.step}</p>
+                    <h3 className="card-heading">{layer.title}</h3>
+                    <p className="body-text text-[#A3ACBB]">{layer.detail}</p>
+                  </div>
+                </FloatingCard>
+              </div>
+            </SectionReveal>
           ))}
         </div>
       </div>

@@ -42,48 +42,9 @@ async function main() {
     create: { name: "Editorial UI" },
   });
 
-  await prisma.project.upsert({
-    where: { slug: "quantum-odyssey" },
-    update: {},
-    create: {
-      title: "Quantum Odyssey",
-      slug: "quantum-odyssey",
-      description: "An interactive journey through quantum mechanics using WebGL.",
-      year: 2026,
-      client: "CERN",
-      published: true,
-      featured: true,
-      order: 1,
-      categories: { connect: [{ id: catWebGL.id }] },
-      technologies: { connect: [{ id: techThree.id }, { id: techNext.id }] },
-      media: {
-        create: [
-          { url: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?q=80&w=1000&auto=format&fit=crop", type: "IMAGE", order: 1 }
-        ]
-      }
-    },
-  });
-
-  await prisma.project.upsert({
-    where: { slug: "aether-apparel" },
-    update: {},
-    create: {
-      title: "Aether Apparel",
-      slug: "aether-apparel",
-      description: "A luxury e-commerce experience with 3D product configurators.",
-      year: 2025,
-      client: "Aether",
-      published: true,
-      featured: true,
-      order: 2,
-      categories: { connect: [{ id: catEcommerce.id }, { id: catWebGL.id }] },
-      technologies: { connect: [{ id: techThree.id }, { id: techNext.id }] },
-      media: {
-        create: [
-          { url: "https://images.unsplash.com/photo-1558769132-cb1fac08b49b?q=80&w=1000&auto=format&fit=crop", type: "IMAGE", order: 1 }
-        ]
-      }
-    },
+  // Remove unconfirmed placeholder clients if present
+  await prisma.project.deleteMany({
+    where: { slug: { in: ["quantum-odyssey", "aether-apparel"] } },
   });
 
   await prisma.project.upsert({
@@ -92,7 +53,7 @@ async function main() {
       liveUrl: "https://anupamjena.netlify.app/",
       published: true,
       featured: true,
-      order: 3,
+      order: 1,
     },
     create: {
       title: "Anupam Jena — Portfolio",
@@ -103,12 +64,12 @@ async function main() {
       liveUrl: "https://anupamjena.netlify.app/",
       published: true,
       featured: true,
-      order: 3,
+      order: 1,
       categories: { connect: [{ id: catPortfolio.id }] },
       technologies: { connect: [{ id: techEditorial.id }] },
       media: {
         create: [
-          { url: "https://anupamjena.netlify.app/assets/portrait.jpg", type: "IMAGE", order: 1 }
+          { url: "/projects/anupam-portrait.jpg", type: "IMAGE", order: 1 }
         ]
       }
     },

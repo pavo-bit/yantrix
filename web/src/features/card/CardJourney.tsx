@@ -4,13 +4,9 @@ import { useEffect, useRef } from "react";
 import { SPRING_TRAVEL, stepSpring } from "./springs";
 import { useMotion } from "./MotionContext";
 
-const SLOT_ORDER = ["hero", "services", "erp", "work", "process", "about", "faq", "contact"] as const;
+// Desktop scroll story: Hero -> Services -> ERP (then settles; later sections use quiet entrances)
+const SLOT_ORDER = ["hero", "services", "erp"] as const;
 
-/**
- * Decorative travelling silver card on desktop (Tier A).
- * Holds still during the first and last 20% of each section transition and travels in the middle 60%.
- * Disabled under 768px, when paused, or with prefers-reduced-motion.
- */
 export function CardJourney() {
   const { tier, paused, isDesktop } = useMotion();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -56,7 +52,7 @@ export function CardJourney() {
       const span = Math.max(1, next.top - curr.top);
       const rawProgress = Math.max(0, Math.min(1, (anchorY - curr.top) / span));
 
-      // Hold still for first 20% and last 20%; travel in middle 60%
+      // Hold still for first and last 20%; travel in middle 60%
       let travel = 0;
       if (rawProgress > 0.2 && rawProgress < 0.8) {
         travel = (rawProgress - 0.2) / 0.6;
@@ -73,9 +69,9 @@ export function CardJourney() {
       targetY = currCy + (nextCy - currCy) * travel - 90;
 
       const isMoving = travel > 0.02 && travel < 0.98 && activeIdx !== nextIdx;
-      targetOpacity = isMoving ? 0.55 : 0;
+      targetOpacity = isMoving ? 0.5 : 0;
       targetScale = isMoving ? 1.03 : 1;
-      targetBank = isMoving ? Math.max(-10, Math.min(10, (nextCx - currCx) * 0.015)) : 0;
+      targetBank = isMoving ? Math.max(-8, Math.min(8, (nextCx - currCx) * 0.012)) : 0;
     };
 
     const tick = (now: number) => {
@@ -121,9 +117,9 @@ export function CardJourney() {
     <div
       ref={cardRef}
       aria-hidden
-      className="pointer-events-none fixed top-0 left-0 z-10 h-[180px] w-[280px] rounded-[26px] border border-[#D6DEEC]/30 bg-[#0B0F1A]/70 shadow-2xl opacity-0 transition-opacity duration-200"
+      className="pointer-events-none fixed top-0 left-0 z-10 h-[180px] w-[280px] rounded-[26px] border border-[#D6DEEC]/30 bg-[#0B0F1A]/70 shadow-2xl opacity-0 transition-opacity duration-150"
     >
-      <div className="m-[14px] h-[calc(100%-28px)] rounded-[16px] border border-[#D6DEEC]/20" />
+      <div className="m-[16px] h-[calc(100%-32px)] rounded-[16px] border border-[#D6DEEC]/20" />
     </div>
   );
 }

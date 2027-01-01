@@ -33,7 +33,7 @@ export function Navbar() {
     <header className="fixed top-4 inset-x-4 md:inset-x-8 z-40">
       <nav
         aria-label="Primary navigation"
-        className="glass-nav mx-auto max-w-6xl rounded-full px-5 md:px-6 h-16 flex items-center justify-between gap-4"
+        className="glass-nav mx-auto max-w-6xl rounded-full px-4 md:px-6 h-16 flex items-center justify-between gap-2"
       >
         <a
           href="#hero"
@@ -55,13 +55,13 @@ export function Navbar() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={togglePaused}
             aria-pressed={paused}
             aria-label={paused ? "Resume motion" : "Pause motion"}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full border border-[#D6DEEC]/25 text-[14px] text-[#A3ACBB] hover:text-[#F1F4F8] hover:border-[#D6DEEC]/60 transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-full border border-[#D6DEEC]/25 text-[14px] text-[#A3ACBB] hover:text-[#F1F4F8] hover:border-[#D6DEEC]/60 transition-colors duration-150 cursor-pointer"
           >
             {paused ? <Play className="w-4 h-4" aria-hidden /> : <Pause className="w-4 h-4" aria-hidden />}
             <span className="hidden sm:inline">{paused ? "Resume motion" : "Pause motion"}</span>
@@ -92,7 +92,7 @@ export function Navbar() {
       {menuOpen && (
         <div
           id="mobile-nav-menu"
-          className="glass-nav lg:hidden mt-2 mx-auto max-w-6xl rounded-3xl p-4 flex flex-col gap-1"
+          className="glass-nav lg:hidden mt-2 mx-auto max-w-6xl rounded-3xl p-4 flex flex-col gap-1 transition-all duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
         >
           {NAV_LINKS.map((item) => (
             <a

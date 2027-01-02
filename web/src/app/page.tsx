@@ -1,4 +1,3 @@
-import { CardJourney } from "@/features/card/CardJourney";
 import { HeroSection } from "@/features/sections/HeroSection";
 import { ServicesSection } from "@/features/sections/ServicesSection";
 import { ErpSection } from "@/features/sections/ErpSection";
@@ -11,7 +10,6 @@ import { ContactSection } from "@/features/sections/ContactSection";
 export default function Home() {
   return (
     <main id="main-content" className="relative min-h-screen">
-      <CardJourney />
       <HeroSection />
       <ServicesSection />
       <ErpSection />

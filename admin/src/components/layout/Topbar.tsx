@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { API_URL } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 import { useUIStore } from "@/store/useUIStore";
 
 export function Topbar() {
@@ -24,10 +24,7 @@ export function Topbar() {
 
   const handleSignOut = async () => {
     try {
-      await fetch(`${API_URL}/api/v1/auth/logout`, {
-        method: "POST",
-        credentials: "include",
-      });
+      await apiFetch("/api/v1/auth/logout", { method: "POST" });
     } finally {
       router.push("/login");
     }

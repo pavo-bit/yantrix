@@ -54,6 +54,12 @@ async function main() {
       published: true,
       featured: true,
       order: 1,
+      media: {
+        deleteMany: {},
+        create: [
+          { url: "/projects/anupam-portrait.jpg", type: "IMAGE", order: 1 }
+        ]
+      }
     },
     create: {
       title: "Anupam Jena — Portfolio",

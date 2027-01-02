@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "@studio/database";
-import { INQUIRY_RETENTION_DAYS, LEAD_WEBHOOK_URL } from "../../../config";
+import { LEAD_WEBHOOK_URL } from "../../../config";
 
 const REQUIRED_LIMITS = { name: 100, phone: 24, services: 500 } as const;
 const OPTIONAL_LIMITS = { email: 254, company: 120, budget: 40, timeline: 100, message: 1500 } as const;
@@ -22,12 +22,17 @@ async function sendLeadAlert(inquiry: {
 
   if (!LEAD_WEBHOOK_URL) return;
 
+  const summary =
+    `New Yantrix Lead: **${inquiry.name}** (${inquiry.phone}) — ${inquiry.services} (${inquiry.budget})` +
+    (inquiry.company ? ` | ${inquiry.company}` : "");
+
   try {
     await fetch(LEAD_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        text: `New Yantrix Lead: ${inquiry.name} (${inquiry.phone}) — ${inquiry.services} (${inquiry.budget})`,
+        content: summary, // Discord webhook format
+        text: summary,    // Slack / generic webhook format
         inquiry,
       }),
       signal: AbortSignal.timeout(4000),
@@ -115,12 +120,6 @@ export const createInquiry = async (req: Request, res: Response) => {
 
 export const getInquiries = async (_req: Request, res: Response) => {
   try {
-    // Enforce inquiry retention policy
-    const cutoff = new Date(Date.now() - INQUIRY_RETENTION_DAYS * 24 * 60 * 60 * 1000);
-    await prisma.inquiry.deleteMany({
-      where: { createdAt: { lt: cutoff } },
-    });
-
     const inquiries = await prisma.inquiry.findMany({
       orderBy: { createdAt: "desc" },
     });

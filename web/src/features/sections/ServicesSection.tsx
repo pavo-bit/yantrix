@@ -99,19 +99,19 @@ export function ServicesSection() {
                       </ul>
                     </div>
 
-                    <div className="pt-4 border-t border-[#D6DEEC]/15 flex items-center justify-between gap-3">
+                    <div className="pt-4 border-t border-[#D6DEEC]/15 flex flex-wrap items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => selectServiceForEnquiry(srv.choice)}
-                        className="inline-flex items-center gap-2 min-h-[44px] text-[15px] font-medium text-[#D6DEEC] hover:text-[#F1F4F8] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] label-text font-medium text-[#D6DEEC] hover:text-[#F1F4F8] cursor-pointer whitespace-nowrap"
                       >
-                        <span>Enquire about {srv.title}</span>
-                        <ArrowRight className="w-4 h-4" aria-hidden />
+                        <span>Enquire</span>
+                        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden />
                       </button>
 
                       <a
                         href={srv.nextHref}
-                        className="text-[14px] text-[#A3ACBB] hover:text-[#F1F4F8] py-2"
+                        className="label-text text-[#A3ACBB] hover:text-[#F1F4F8] py-2 whitespace-nowrap"
                       >
                         {srv.nextLabel}
                       </a>

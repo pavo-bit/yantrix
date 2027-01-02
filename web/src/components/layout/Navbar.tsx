@@ -33,11 +33,11 @@ export function Navbar() {
     <header className="fixed top-4 inset-x-4 md:inset-x-8 z-40">
       <nav
         aria-label="Primary navigation"
-        className="glass-nav mx-auto max-w-6xl rounded-full px-4 md:px-6 h-16 flex items-center justify-between gap-2"
+        className="glass-nav mx-auto max-w-6xl rounded-full px-3 sm:px-5 md:px-6 h-16 flex items-center justify-between gap-1.5"
       >
         <a
           href="#hero"
-          className="font-display text-2xl font-medium tracking-wide text-[#F1F4F8] whitespace-nowrap"
+          className="font-display text-xl sm:text-2xl font-medium tracking-wide text-[#F1F4F8] whitespace-nowrap shrink-0"
         >
           Yantrix
         </a>

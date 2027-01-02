@@ -31,6 +31,8 @@ export function WorkSectionClient({ projects }: { projects: Project[] }) {
     if (!selected) return;
     closeBtnRef.current?.focus();
     const opener = openerRef.current;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -56,6 +58,7 @@ export function WorkSectionClient({ projects }: { projects: Project[] }) {
 
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
       opener?.focus({ preventScroll: true });
     };

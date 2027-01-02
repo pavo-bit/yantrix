@@ -1,4 +1,3 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 function getCookie(name: string): string | null {
@@ -7,7 +6,7 @@ function getCookie(name: string): string | null {
   return match ? decodeURIComponent(match.split("=")[1] ?? "") : null;
 }
 
-/** fetch with HttpOnly session cookie + CSRF header. Expired sessions redirect to /login. */
+/** Same-origin fetch routed via Next.js rewrites so HttpOnly & CSRF cookies work across hosts. */
 export async function apiFetch(path: string, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
   const method = (init.method || "GET").toUpperCase();
@@ -16,7 +15,7 @@ export async function apiFetch(path: string, init: RequestInit = {}) {
     if (csrf) headers.set("X-CSRF-Token", csrf);
   }
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(path, {
     ...init,
     headers,
     credentials: "include",

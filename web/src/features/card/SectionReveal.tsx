@@ -5,7 +5,7 @@ import { useMotion } from "./MotionContext";
 
 /**
  * Quiet section/card entrance: 450ms, 16px rise with fade, once only.
- * Animates only transform and opacity.
+ * Visible by default in SSR so content is always readable with JavaScript off or slow.
  */
 export function SectionReveal({
   children,
@@ -18,32 +18,46 @@ export function SectionReveal({
 }) {
   const { paused, tier } = useMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    if (paused || tier === "C" || shown || !ref.current) return;
+    const el = ref.current;
+    if (!el || paused || tier === "C") return;
+
+    // Only animate elements that start below the initial viewport
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight * 0.95) return;
+
+    const raf = window.requestAnimationFrame(() => {
+      setHidden(true);
+    });
+
     const obs = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setShown(true);
+          setHidden(false);
           obs.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.08 }
     );
-    obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [paused, tier, shown]);
+    obs.observe(el);
 
-  const visible = shown || paused || tier === "C";
+    return () => {
+      window.cancelAnimationFrame(raf);
+      obs.disconnect();
+    };
+  }, [paused, tier]);
+
+  const isVisible = !hidden || paused || tier === "C";
 
   return (
     <div
       ref={ref}
       className={className}
       style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translate3d(0, 0, 0)" : "translate3d(0, 16px, 0)",
+        opacity: isVisible ? 1 : 0,
+        transform: isVisible ? "translate3d(0, 0, 0)" : "translate3d(0, 16px, 0)",
         transition:
           paused || tier === "C"
             ? "none"

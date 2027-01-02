@@ -7,7 +7,7 @@ const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https:",
   `connect-src 'self' ${API_ORIGIN}`,
   "font-src 'self' data:",
   "object-src 'none'",

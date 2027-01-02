@@ -7,7 +7,6 @@ import { FloatingCard } from "@/features/card/FloatingCard";
 import { SectionReveal } from "@/features/card/SectionReveal";
 import { useMotion } from "@/features/card/MotionContext";
 import type { Project } from "@/features/selectedWorks/components/ProjectCard";
-import { PortfolioFirstPageTemplate } from "@/features/selectedWorks/components/PortfolioFirstPageTemplate";
 
 export function WorkSectionClient({ projects }: { projects: Project[] }) {
   const { selectServiceForEnquiry, paused } = useMotion();
@@ -65,9 +64,6 @@ export function WorkSectionClient({ projects }: { projects: Project[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected]);
 
-  const isPortfolio = (p: Project) =>
-    p.slug === "anupam-jena-portfolio" || Boolean(p.liveUrl?.includes("anupamjena.netlify.app"));
-
   return (
     <section id="work" className="py-16 lg:py-28 px-4 md:px-8 border-t border-[#D6DEEC]/10">
       <div className="mx-auto max-w-6xl space-y-12">
@@ -95,9 +91,7 @@ export function WorkSectionClient({ projects }: { projects: Project[] }) {
                   <FloatingCard>
                     <article className="space-y-4">
                       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#D6DEEC]/15 bg-[#05070D]">
-                        {isPortfolio(project) ? (
-                          <PortfolioFirstPageTemplate compact />
-                        ) : img ? (
+                        {img ? (
                           <Image
                             src={img}
                             alt={project.title}
@@ -188,9 +182,7 @@ export function WorkSectionClient({ projects }: { projects: Project[] }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative min-h-[280px] bg-[#05070D]">
-              {isPortfolio(selected) ? (
-                <PortfolioFirstPageTemplate compact={false} />
-              ) : selected.media[0]?.url ? (
+              {selected.media[0]?.url ? (
                 <Image
                   src={selected.media[0].url}
                   alt={selected.title}

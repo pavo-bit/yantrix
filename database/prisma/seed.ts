@@ -57,7 +57,7 @@ async function main() {
       media: {
         deleteMany: {},
         create: [
-          { url: "/projects/anupam-portrait.jpg", type: "IMAGE", order: 1 }
+          { url: "/projects/anupam-portfolio.webp", type: "IMAGE", order: 1 }
         ]
       }
     },
@@ -75,7 +75,7 @@ async function main() {
       technologies: { connect: [{ id: techEditorial.id }] },
       media: {
         create: [
-          { url: "/projects/anupam-portrait.jpg", type: "IMAGE", order: 1 }
+          { url: "/projects/anupam-portfolio.webp", type: "IMAGE", order: 1 }
         ]
       }
     },

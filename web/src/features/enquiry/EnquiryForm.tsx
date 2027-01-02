@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { API_BASE_URL } from "@/lib/api";
-import { getWhatsAppHref } from "@/lib/siteConfig";
+import { WHATSAPP_NUMBER, getWhatsAppHref } from "@/lib/siteConfig";
 import { useMotion, type ServiceChoice } from "@/features/card/MotionContext";
 
 const SERVICE_OPTIONS: ServiceChoice[] = ["ERP", "Website", "Custom Software", "Not sure"];
@@ -83,6 +83,7 @@ export function EnquiryForm() {
     }
   };
 
+  const hasWhatsApp = Boolean(WHATSAPP_NUMBER.trim());
   const waHref = getWhatsAppHref(
     `Hello Yantrix, I am ${name || "inquiring"} regarding ${selectedService}.`
   );
@@ -165,14 +166,16 @@ export function EnquiryForm() {
             <button type="button" onClick={handleNext} className="btn-primary cursor-pointer">
               Continue
             </button>
-            <a
-              href={waHref}
-              target={waHref.startsWith("http") ? "_blank" : undefined}
-              rel={waHref.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="btn-secondary"
-            >
-              Chat on WhatsApp
-            </a>
+            {hasWhatsApp && (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary"
+              >
+                Chat on WhatsApp
+              </a>
+            )}
           </div>
         </div>
       ) : (
@@ -303,14 +306,16 @@ export function EnquiryForm() {
             <button type="submit" disabled={loading} className="btn-primary cursor-pointer disabled:opacity-60">
               {loading ? "Sending..." : "Send enquiry"}
             </button>
-            <a
-              href={waHref}
-              target={waHref.startsWith("http") ? "_blank" : undefined}
-              rel={waHref.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="text-[14px] font-medium text-[#D6DEEC] underline underline-offset-4 py-2 px-2"
-            >
-              Or use WhatsApp
-            </a>
+            {hasWhatsApp && (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[14px] font-medium text-[#D6DEEC] underline underline-offset-4 py-2 px-2"
+              >
+                Or use WhatsApp
+              </a>
+            )}
           </div>
 
           <p className="text-[14px] text-[#A3ACBB]">

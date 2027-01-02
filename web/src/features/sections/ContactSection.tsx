@@ -11,6 +11,7 @@ import {
   CONTACT_EMAIL,
   CONTACT_PHONE,
   STUDIO_ADDRESS,
+  WHATSAPP_NUMBER,
   getPhoneHref,
   getWhatsAppHref,
 } from "@/lib/siteConfig";
@@ -18,6 +19,7 @@ import {
 export function ContactSection() {
   const router = useRouter();
   const { paused } = useMotion();
+  const hasWhatsApp = Boolean(WHATSAPP_NUMBER.trim());
   const waHref = getWhatsAppHref();
   const phoneHref = getPhoneHref();
 
@@ -54,17 +56,19 @@ export function ContactSection() {
                   </a>
                 </li>
               )}
-              <li className="flex items-center gap-3">
-                <MessageCircle className="w-5 h-5 text-[#D6DEEC] shrink-0" aria-hidden />
-                <a
-                  href={waHref}
-                  target={waHref.startsWith("http") ? "_blank" : undefined}
-                  rel={waHref.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="hover:underline underline-offset-4"
-                >
-                  Message on WhatsApp
-                </a>
-              </li>
+              {hasWhatsApp && (
+                <li className="flex items-center gap-3">
+                  <MessageCircle className="w-5 h-5 text-[#D6DEEC] shrink-0" aria-hidden />
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline underline-offset-4"
+                  >
+                    Message on WhatsApp
+                  </a>
+                </li>
+              )}
               {CONTACT_EMAIL && (
                 <li className="flex items-center gap-3">
                   <Mail className="w-5 h-5 text-[#D6DEEC] shrink-0" aria-hidden />

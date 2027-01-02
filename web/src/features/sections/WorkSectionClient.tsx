@@ -73,7 +73,9 @@ export function WorkSectionClient({ projects }: { projects: Project[] }) {
               <p className="label-text font-medium uppercase tracking-[0.14em] text-[#A3ACBB]">
                 Selected Work
               </p>
-              <h2 className="section-heading">Problems we have solved.</h2>
+              <h2 className="section-heading">
+                {projects.length > 1 ? "Problems we have solved." : "Recent work."}
+              </h2>
             </div>
 
             <a href="#process" className="btn-secondary self-start md:self-auto">

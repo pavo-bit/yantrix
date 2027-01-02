@@ -11,8 +11,7 @@ if (!secret) {
 }
 
 function parseTrustProxy(raw: string | undefined): boolean | number | string {
-  if (raw === undefined || raw === "") return 1;
-  if (raw === "false") return false;
+  if (!raw || raw === "false") return false;
   if (raw === "true") return true;
   const num = Number(raw);
   if (Number.isInteger(num) && num >= 0) return num;

@@ -21,6 +21,7 @@ function parseTrustProxy(raw: string | undefined): boolean | number | string {
 export const JWT_SECRET: string = secret || randomBytes(48).toString("hex");
 export const PORT = process.env.PORT || 4000;
 export const TRUST_PROXY = parseTrustProxy(process.env.TRUST_PROXY);
+export const PROXY_SECRET = process.env.PROXY_SECRET || "";
 export const LEAD_WEBHOOK_URL = process.env.LEAD_WEBHOOK_URL || "";
 export const IS_PROD = process.env.NODE_ENV === "production";
 

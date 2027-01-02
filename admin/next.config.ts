@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 
-const API_ORIGIN = (process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/+$/, "");
-
 const isDev = process.env.NODE_ENV !== "production";
 
 const CSP = [
@@ -18,14 +16,6 @@ const CSP = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${API_ORIGIN}/api/:path*`,
-      },
-    ];
-  },
   async headers() {
     return [
       {
